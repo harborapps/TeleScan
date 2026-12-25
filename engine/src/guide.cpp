@@ -1,0 +1,30 @@
+#include "guide.h"
+namespace ts {
+static std::vector<ImageF> pyr(ImageF a) { std::vector<ImageF> p; p.push_back(blur(a, .8f)); p.push_back(halve(p[0])); p.push_back(halve(p[1])); p.push_back(halve(p[2])); return p; }
+static bool lk(const std::vector<ImageF>& A, const std::vector<ImageF>& B, float x, float y, float& ox, float& oy) {
+  float gx = 0, gy = 0; const int R = 4;
+  for (int l = (int)A.size() - 1; l >= 0; l--) { const ImageF &a = A[l], &b = B[l]; float s = 1.f / (1 << l), px = (x + .5f) * s - .5f, py = (y + .5f) * s - .5f; gx *= 2; gy *= 2; if (px < R + 2 || py < R + 2 || px >= a.w - R - 3 || py >= a.h - R - 3) { if (l == 0) return false; continue; }
+    float T[81], Ix[81], Iy[81], h00 = 1e-6f, h01 = 0, h11 = 1e-6f; int k = 0; for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++, k++) { float u = px + i, v = py + j; T[k] = a.sample(u, v); Ix[k] = .5f * (a.sample(u + 1, v) - a.sample(u - 1, v)); Iy[k] = .5f * (a.sample(u, v + 1) - a.sample(u, v - 1)); h00 += Ix[k] * Ix[k]; h01 += Ix[k] * Iy[k]; h11 += Iy[k] * Iy[k]; }
+    float det = h00 * h11 - h01 * h01; if (det < 1e-9f) { if (l == 0) return false; continue; } float res = 0;
+    for (int it = 0; it < 12; it++) { float cx = px + gx, cy = py + gy; if (cx < R + 1 || cy < R + 1 || cx >= b.w - R - 2 || cy >= b.h - R - 2) { if (l == 0) return false; gx = gy = 0; break; } float e0 = 0, e1 = 0; res = 0; k = 0; for (int j = -R; j <= R; j++) for (int i = -R; i <= R; i++, k++) { float d = b.sample(cx + i, cy + j) - T[k]; res += std::abs(d); e0 += d * Ix[k]; e1 += d * Iy[k]; } float dx = -(h11 * e0 - h01 * e1) / det, dy = -(h00 * e1 - h01 * e0) / det; gx += dx; gy += dy; if (dx * dx + dy * dy < 1e-4f) break; }
+    if (l == 0 && res / 81 > .06f) return false; }
+  ox = x + gx; oy = y + gy; return true;
+}
+GuideState Guide::feed(const uint8_t* Y, int w, int h, int stride) {
+  int f = std::max(1, std::max(w, h) / 320); ImageF g(w / f, h / f); double sum = 0; for (int y = 0; y < g.h; y++) for (int x = 0; x < g.w; x++) { int s = 0; for (int j = 0; j < f; j++) for (int i = 0; i < f; i++) s += Y[(size_t)(y * f + j) * stride + x * f + i]; float v = s / (255.f * f * f); g.at(x, y) = v; sum += v; }
+  GuideState S; S.light = (float)(sum / g.d.size()); auto cur = pyr(std::move(g)); float W = (float)std::max(cur[0].w, cur[0].h);
+  if (!want && !prev.empty() && prev[0].w == cur[0].w && prev[0].h == cur[0].h) { std::vector<Pt> o; std::vector<float> v; for (auto& p : pts) { float x, y; if (!lk(prev, cur, p.x, p.y, x, y)) continue; v.push_back(std::hypot(x - p.x, y - p.y)); o.push_back({p.kx, p.ky, x, y}); } pts = std::move(o); if (!v.empty()) { std::nth_element(v.begin(), v.begin() + v.size() / 2, v.end()); S.speed = v[v.size() / 2] / W; } }
+  if (want || nKey == 0) { pts.clear(); const ImageF& I = cur[0]; const int C = 14; int cells = 0, good = 0; for (int cy = 8; cy + C < I.h - 8; cy += C) for (int cx = 8; cx + C < I.w - 8; cx += C) { float best = 0; int bx = 0, by = 0; for (int y = cy; y < cy + C; y += 2) for (int x = cx; x < cx + C; x += 2) { float a = 0, b = 0, c = 0; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { float dx = I.at(x + i + 1, y + j) - I.at(x + i - 1, y + j), dy = I.at(x + i, y + j + 1) - I.at(x + i, y + j - 1); a += dx * dx; b += dx * dy; c += dy * dy; } float m = .5f * (a + c - std::sqrt((a - c) * (a - c) + 4 * b * b)); if (m > best) { best = m; bx = x; by = y; } } cells++; if (best > .004f) { good++; pts.push_back({(float)bx, (float)by, (float)bx, (float)by}); } }
+    nKey = (int)pts.size(); fDetail = cells ? (float)good / cells : 0; want = false; prev = std::move(cur); S.detail = fDetail; return S; }
+  S.detail = fDetail; S.overlap = (float)pts.size() / nKey;
+  if (pts.size() >= 8) {  // remove shift, zoom and roll; what is left is real change of viewpoint
+    std::vector<float> wt(pts.size(), 1); float par = 0, mv = 0; double a = 1, b = 0, tx = 0, ty = 0; for (int it = 0; it < 3; it++) { double s = 0, mx = 0, my = 0, ux = 0, uy = 0; for (size_t i = 0; i < pts.size(); i++) { double q = wt[i]; s += q; mx += q * pts[i].kx; my += q * pts[i].ky; ux += q * pts[i].x; uy += q * pts[i].y; } mx /= s; my /= s; ux /= s; uy /= s; double n = 0, c = 0, d = 0; for (size_t i = 0; i < pts.size(); i++) { double q = wt[i], x = pts[i].kx - mx, y = pts[i].ky - my, u = pts[i].x - ux, v = pts[i].y - uy; n += q * (x * x + y * y); c += q * (x * u + y * v); d += q * (x * v - y * u); } a = c / n; b = d / n; tx = ux - a * mx + b * my; ty = uy - b * mx - a * my; for (size_t i = 0; i < pts.size(); i++) { double ex = a * pts[i].kx - b * pts[i].ky + tx - pts[i].x, ey = b * pts[i].kx + a * pts[i].ky + ty - pts[i].y; wt[i] = (float)(1 / (1 + (ex * ex + ey * ey) / 25)); } }
+    std::vector<float> r, m; for (auto& p : pts) { r.push_back((float)std::hypot(a * p.kx - b * p.ky + tx - p.x, b * p.kx + a * p.ky + ty - p.y)); m.push_back(std::hypot(p.x - p.kx, p.y - p.ky)); } std::sort(r.begin(), r.end()); std::sort(m.begin(), m.end()); par = r[r.size() * 7 / 10] / W; mv = m[m.size() / 2] / W; S.turn = std::max(par / .030f, mv / .22f); }
+  if (S.overlap < .55f) S.turn = std::max(S.turn, 1.f); S.take = S.turn >= 1 && S.speed < .02f; prev = std::move(cur); return S;
+}
+bool Guide::lap(const uint8_t* Y, int w, int h, int st, bool set) {
+  ImageF g(w, h); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) g.at(x, y) = Y[(size_t)y * st + x] / 255.f; FeatureSet f = detect(g, 600); if (set) { start = std::move(f); return false; }
+  int m = (int)matchFeatures(start, f, 1000, .75f).size(); return m >= std::max(30, (int)start.kp.size() / 6);
+}
+float sharpness(const ImageRGB& im) { ImageF g = toGray(resizeArea(im, 800)); int x0 = g.w / 5, x1 = g.w * 4 / 5, y0 = g.h / 5, y1 = g.h * 4 / 5; double s = 0, e = 0; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) { float l = 4 * g.at(x, y) - g.at(x - 1, y) - g.at(x + 1, y) - g.at(x, y - 1) - g.at(x, y + 1); float d = g.at(x + 2, y) - g.at(x - 2, y), v = g.at(x, y + 2) - g.at(x, y - 2); s += l * l; e += d * d + v * v; } return (float)(s / (e + 1e-9)); }
+}  // namespace ts

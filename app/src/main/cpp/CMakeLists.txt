@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(telescan CXX)
+add_subdirectory(${CMAKE_SOURCE_DIR}/../../../../engine engine)
+add_library(telescan SHARED jni.cpp)
+target_compile_options(telescan PRIVATE -O2)
+target_link_libraries(telescan engine jnigraphics log)
+target_link_options(telescan PRIVATE -Wl,-z,max-page-size=16384)
