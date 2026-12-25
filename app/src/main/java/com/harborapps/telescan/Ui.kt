@@ -24,7 +24,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Colours from the workbench: blued steel, a brushed steel rule, and tape-measure yellow. */
+/** Colors from the workbench: blued steel, a brushed steel rule, and tape-measure yellow. */
 val Ink = Color(0xFF17303D); val InkSoft = Color(0xFF244656); val Steel = Color(0xFFDCE4E7); val Paper = Color(0xFFF4F7F8); val Mid = Color(0xFF4D6671); val Tape = Color(0xFFF7C325); val Mark = Color(0xFFB93A2B); val Pale = Color(0xFFBFD0D7)
 val Rule = FontFamily(Font(DeviceFontFamilyName("sans-serif-condensed"), FontWeight.Bold), Font(DeviceFontFamilyName("sans-serif-condensed"), FontWeight.Normal))
 

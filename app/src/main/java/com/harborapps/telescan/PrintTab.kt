@@ -28,7 +28,7 @@ import java.io.File
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Owns one print-ready part in millimetres. */
+/** Owns one print-ready part in millimeters. */
 class OpenPart(private val p: Long) {
     private val m = Mutex(); private var shut = false; val info: FloatArray = Native.partInfo(p); val mesh = MeshData.ofPart(p)
     suspend fun <T> use(f: (Long) -> T): T? = withContext(Dispatchers.Default) { m.withLock { if (shut) null else f(p) } }

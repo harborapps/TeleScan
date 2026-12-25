@@ -64,7 +64,7 @@ class Capture(private val ctx: Context, private val lens: Lens, private val dir:
 
     private fun has(k: CameraCharacteristics.Key<IntArray>, v: Int) = lens.chars.get(k)?.contains(v) == true
     private fun request(template: Int): CaptureRequest.Builder = cam!!.createCaptureRequest(template).apply {
-        // Stabilisation shifts the lens or the picture between shots, which the camera solve would see as error.
+        // Stabilization shifts the lens or the picture between shots, which the camera solve would see as error.
         if (lens.hasOis) set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_OFF)
         set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
         val st = ui.value; val on = st.locked || st.locking
@@ -83,7 +83,7 @@ class Capture(private val ctx: Context, private val lens: Lens, private val dir:
     private fun safely(f: () -> Unit) { try { if (!closed && session != null && cam != null) f() } catch (e: Exception) { if (!closed) android.util.Log.w("TeleScan", "camera request failed", e) } }
 
     private var lockStart = 0L
-    /** Focus on the middle of the picture, then hold focus, exposure and colour for the whole scan. */
+    /** Focus on the middle of the picture, then hold focus, exposure and color for the whole scan. */
     fun lock() = h.post { if (ui.value.locked || ui.value.locking) return@post; ui.update { it.copy(locking = true) }; lockStart = SystemClock.elapsedRealtime(); repeat()
         if (lens.canFocus) safely { val b = request(CameraDevice.TEMPLATE_PREVIEW); preview?.let(b::addTarget); b.addTarget(yuv.surface); b.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_START); session?.capture(b.build(), watch, h) } }
     private fun checkLock(t: TotalCaptureResult) {

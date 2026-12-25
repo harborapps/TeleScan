@@ -128,7 +128,7 @@ private fun hint(u: CaptureUi, cal: Boolean, lens: Lens): Pair<String, Boolean> 
     u.error != null -> u.error to true
     !u.ready -> "Opening the camera" to false
     u.locking -> "Hold still while it focuses" to false
-    !u.locked -> (if (u.count > 0) "Point at the object from where you stopped, at the same distance" else if (cal) "Lay a ruler or tape beside something with lots of detail. Fit both in the frame." else "Fill the frame with the object. To get exact size, lay a ruler beside it.") + (if (lens.closestMm > 150) " Stay at least ${(lens.closestMm / 10).toInt()} cm away." else "") to false
+    !u.locked -> (if (u.count > 0) "Point at the object from where you stopped, at the same distance" else if (cal) "Lay a ruler or tape beside something with lots of detail. Fit both in the frame." else "Fill the frame with the object. To get exact size, lay a ruler beside it.") + (if (lens.closestMm in 150f..1500f) " Stay at least ${(lens.closestMm / 10).toInt()} cm away." else "") to false
     u.blurred >= 2 -> "Photos are coming out blurry. Hold steadier or add light." to true
     u.light < .12f -> "Too dark. Turn on a lamp or the phone light." to true
     u.detail < .12f -> "Very plain surface. Put it on newspaper or patterned cloth." to true
@@ -136,7 +136,7 @@ private fun hint(u: CaptureUi, cal: Boolean, lens: Lens): Pair<String, Boolean> 
     u.speed > .15f && u.auto -> "Slow down. Fast moves leave gaps." to true
     u.overlap < .4f -> "Go back a little, it lost its place" to true
     u.count >= Capture.MAX -> "That's plenty of photos. Tap Build." to false
-    u.laps == 0 -> "Walk slowly around the object. Keep it centred." to false
+    u.laps == 0 -> "Walk slowly around the object. Keep it centered." to false
     u.laps == 1 -> "First lap done. Go around again from higher up, looking down." to false
     else -> "Both laps done. Add close passes of tricky spots, or tap Build." to false
 }
@@ -151,7 +151,7 @@ private fun hint(u: CaptureUi, cal: Boolean, lens: Lens): Pair<String, Boolean> 
         Text("This teaches TeleScan how this phone's lens bends the picture, and gives later scans a rough size on their own. For exact size, keep a ruler in the scan or take a caliper reading each time.", color = Mid, style = MaterialTheme.typography.bodyMedium)
         Primary(if (prof.focusRatio > 0) "Calibrate again" else "Start calibration", Modifier.fillMaxWidth(), enabled = lenses.isNotEmpty()) { beginScan(ctx, true)?.let { go(Page.Shoot(it)) } }; if (prof.known) Quiet("Forget calibration") { prof.forget(); rev++ }
         Text("Detail level", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium); Choice(listOf("Fast", "Standard", "Fine"), detail) { detail = it; set.detail = it }; Text(listOf("Quickest. Good for checking a scan.", "Good for most things.", "Smallest details. Takes several times longer.")[detail], color = Mid, style = MaterialTheme.typography.bodyMedium)
-        Text("Units", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium); Choice(listOf("Millimetres", "Inches"), if (inch) 1 else 0) { inch = it == 1; set.inches = inch }
+        Text("Units", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium); Choice(listOf("Millimeters", "Inches"), if (inch) 1 else 0) { inch = it == 1; set.inches = inch }
         Text("Lens", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium); if (lenses.isEmpty()) Text("This phone doesn't offer apps a usable camera.", color = Mark)
         lenses.forEachIndexed { i, l -> Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (l.id == pick) Tape else Paper).clickable { pick = l.id; set.cameraId = l.id }.padding(14.dp)) { Column { Text(if (i == 0) "Main camera" else "Camera ${l.id}", style = MaterialTheme.typography.titleMedium); Text(String.format(Locale.US, "%.1f MP photos, %.0f° view%s", l.photo.width * l.photo.height / 1e6, l.view, if (l.closestMm > 0) ", focuses from ${(l.closestMm / 10).toInt()} cm" else ", fixed focus"), style = MaterialTheme.typography.bodyMedium) } } }
         Quiet("Share camera report") { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Cameras.report(ctx)), "Share camera report")) }
@@ -162,7 +162,7 @@ private fun hint(u: CaptureUi, cal: Boolean, lens: Lens): Pair<String, Boolean> 
     val qa = listOf("What scans well?" to "Things with visible texture: wood, stone, printed parts with layer lines, worn metal, fabric, shoes. The object must stay still, so move the phone and not the object.",
         "What doesn't?" to "Shiny, see-through or perfectly plain surfaces. The camera has nothing to follow on them. A dusting of dry shampoo or foot powder helps, and so does standing the object on newspaper.",
         "How accurate is it?" to "It depends on light, distance and the lens, so check rather than trust. Size a scan with one caliper reading, then measure a second place and compare. The Size tab shows how far readings disagree.",
-        "Ruler or calipers?" to "A ruler or tape gets most scans right to a few tenths of a millimetre over a hand-sized object. Calipers are better for parts that have to fit.",
+        "Ruler or calipers?" to "A ruler or tape gets most scans right to a few tenths of a millimeter over a hand-sized object. Calipers are better for parts that have to fit.",
         "Does anything leave my phone?" to "No. Photos are processed here and TeleScan has no internet permission.",
         "What are weak spots?" to "Places that too few photos saw clearly. Yellow is thin and red was filled in by guesswork. Use Options, then Add photos, take a few slow close shots of those places, and build again.",
         "Will the built-in slicer work with my printer?" to "It writes standard Marlin G-code, which Marlin and Klipper printers run. Printers that need their own file type, such as Bambu Lab, can open the 3MF in their own slicer. Watch the first layer of your first print.",

@@ -29,7 +29,7 @@ class MeshData(val vertices: ByteBuffer, val indices: ByteBuffer, val lo: FloatA
 @SuppressLint("ViewConstructor")
 class ModelView(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer {
     var onTap: ((FloatArray, FloatArray) -> Unit)? = null; var onMoved: (() -> Unit)? = null
-    /** 0 plain, 1 colour, 2 weak spots */ @Volatile var look = 1; @Volatile var gridStep = 0f    // model units, 0 = no grid
+    /** 0 plain, 1 color, 2 weak spots */ @Volatile var look = 1; @Volatile var gridStep = 0f    // model units, 0 = no grid
     private var yaw = -0.9f; private var pitch = 0.55f; private var dist = 3f; private val target = floatArrayOf(0f, 0f, 0f); private var size = 1f
     private var mesh: MeshData? = null; private var prog = 0; private var lineProg = 0; private val buf = IntArray(3); private var count = 0; private var gridCount = 0; private var gridFor = 0f; private var fresh = true; private var framed = false
 

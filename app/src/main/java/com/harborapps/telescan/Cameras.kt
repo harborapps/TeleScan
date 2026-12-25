@@ -68,7 +68,7 @@ object Cameras {
             appendLine("  level: $lv"); appendLine("  largest photo: $big"); appendLine("  focal length: ${c.get(CC.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.joinToString()} mm, sensor: ${sz?.width} x ${sz?.height} mm")
             lens(ctx, id)?.let { appendLine(String.format(Locale.US, "  scan photo: %s, focal/long edge: %.4f, view: %.0f deg", it.photo, it.focalFrac, it.view)) }
             appendLine("  RAW: ${CM.REQUEST_AVAILABLE_CAPABILITIES_RAW in caps}, manual exposure: ${CM.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in caps}, depth output: ${CM.REQUEST_AVAILABLE_CAPABILITIES_DEPTH_OUTPUT in caps}")
-            appendLine("  closest focus: ${c.get(CC.LENS_INFO_MINIMUM_FOCUS_DISTANCE)} dioptres, focus distance scale: ${when (c.get(CC.LENS_INFO_FOCUS_DISTANCE_CALIBRATION)) { 0 -> "uncalibrated"; 1 -> "approximate"; 2 -> "calibrated"; else -> "not reported" }}")
+            appendLine("  closest focus: ${c.get(CC.LENS_INFO_MINIMUM_FOCUS_DISTANCE)} diopters, focus distance scale: ${when (c.get(CC.LENS_INFO_FOCUS_DISTANCE_CALIBRATION)) { 0 -> "uncalibrated"; 1 -> "approximate"; 2 -> "calibrated"; else -> "not reported" }}")
             if (Build.VERSION.SDK_INT >= 28) { appendLine("  factory lens calibration: ${c.get(CC.LENS_INTRINSIC_CALIBRATION)?.joinToString() ?: "none"}"); appendLine("  distortion: ${c.get(CC.LENS_DISTORTION)?.joinToString() ?: "none"}"); appendLine("  position: ${c.get(CC.LENS_POSE_TRANSLATION)?.joinToString() ?: "none"}"); if (c.physicalCameraIds.isNotEmpty()) { physical += c.physicalCameraIds; appendLine("  combines cameras: ${c.physicalCameraIds.joinToString()}") } }
             appendLine()
         }

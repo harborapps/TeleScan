@@ -9,7 +9,7 @@ The first test phone is a T-Mobile REVVL 7 Pro 5G, but nothing in the app is spe
 ## Scanning
 
 1. Put the object on something with a pattern, such as newspaper. For exact size, lay a ruler or tape measure beside it.
-2. Tap **Start scanning**. Focus, exposure and colour lock, and photos are taken for you as you move.
+2. Tap **Start scanning**. Focus, exposure and color lock, and photos are taken for you as you move.
 3. Walk one slow lap level with the object, then one from higher up looking down. 40 to 80 photos is typical.
 4. Tap **Build**. You can leave the app while it works.
 5. Set the size, clean up, then print it or export it.
@@ -32,7 +32,7 @@ Caliper readings overrule ruler readings. With several readings, they are averag
 
 ## Weak spots
 
-**View > Weak spots** colours the model by how well each area was seen. Yellow was seen by few photos, and red was filled in rather than measured. Use **Options > Add photos**, take a few slow close shots of those places, and build again.
+**View > Weak spots** colors the model by how well each area was seen. Yellow was seen by few photos, and red was filled in rather than measured. Use **Options > Add photos**, take a few slow close shots of those places, and build again.
 
 ## Printing
 
@@ -53,11 +53,11 @@ It writes standard Marlin G-code, which Marlin and Klipper printers run. For Bam
 
 | File | For |
 |---|---|
-| 3MF | Printing. Sealed, in real millimetres, flat on the bed |
+| 3MF | Printing. Sealed, in real millimeters, flat on the bed |
 | STL | Any slicer |
 | STEP | CAD (FreeCAD, Fusion). A solid whose flat sides are real, selectable faces. Curved areas are many small flat facets, not true cylinders |
 | Light OBJ | Editing in Blender or Tinkercad, about 20,000 triangles |
-| GLB | Viewing and sharing, full colour |
+| GLB | Viewing and sharing, full color |
 | PLY | Measuring in CloudCompare, every point |
 
 **Make flat sides truly flat** finds flat areas, levels them, and sharpens the edges where they meet. Turn it off for organic shapes.
@@ -82,7 +82,7 @@ Real phones will do worse: rolling shutter, focus, motion blur and lighting aren
 
 ## How it works
 
-`engine/` is portable C++17 with no Android code. It bundles Eigen (MPL2) for maths and Clipper2 (Boost licence) for polygon offsets in the slicer.
+`engine/` is portable C++17 with no Android code. It bundles Eigen (MPL2) for maths and Clipper2 (Boost license) for polygon offsets in the slicer.
 
 - `keypoints`, `geometry`, `sfm`: SIFT features, five-point and P3P solvers, incremental structure from motion, bundle adjustment with a self-calibrating lens
 - `mvs`: coarse-to-fine PatchMatch stereo, cross-checked between photos
@@ -92,7 +92,7 @@ Real phones will do worse: rolling shutter, focus, motion blur and lighting aren
 - `guide`: live tracking that decides when to take the next photo
 - `tools/simulate.cpp`: the accuracy test
 
-`app/` is Kotlin, Jetpack Compose and Camera2. While scanning it turns off optical and video stabilisation, holds focus and white balance, and uses a short shutter where the phone allows it. **Phone > Share camera report** lists every camera the phone exposes, for working out what the extra lenses can do.
+`app/` is Kotlin, Jetpack Compose and Camera2. While scanning it turns off optical and video stabilization, holds focus and white balance, and uses a short shutter where the phone allows it. **Phone > Share camera report** lists every camera the phone exposes, for working out what the extra lenses can do.
 
 ## Build
 
