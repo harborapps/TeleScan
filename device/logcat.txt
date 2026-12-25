@@ -1,0 +1,9 @@
+--------- beginning of main
+12-25 05:27:05.755  1923  1923 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 05:27:05.758  1923  1923 I AndroidRuntime: Using default boot image
+12-25 05:27:05.758  1923  1923 I AndroidRuntime: Leaving lock profiling enabled
+12-25 05:27:06.027  1923  1923 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-25 05:27:06.027  1923  1923 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-25 05:27:06.027  1923  1923 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-25 05:27:06.047  1923  1923 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 05:27:06.064  1923  1923 I AndroidRuntime: VM exiting with result code 1.
