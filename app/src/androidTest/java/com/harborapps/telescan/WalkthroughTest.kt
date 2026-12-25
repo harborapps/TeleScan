@@ -19,7 +19,7 @@ class WalkthroughTest {
     private val ins = InstrumentationRegistry.getInstrumentation(); private val dev = UiDevice.getInstance(ins); private val ctx = ins.targetContext; private val dir = "/data/local/tmp/shots"
     private fun note(t: String) { Log.i("TeleScan", "TEST $t") }
     private fun shot(n: String) { Thread.sleep(900); dev.executeShellCommand("screencap -p $dir/$n.png"); note("shot $n") }
-    private fun find(t: String, ms: Long = 15_000) = dev.wait(Until.findObject(By.text(t)), ms) ?: throw AssertionError("not on screen: $t").also { shot("99-missing") }
+    private fun find(t: String, ms: Long = 15_000) = run { dev.findObject(By.text("Wait"))?.click() /* a slow emulator's own dialog */ }.let { dev.wait(Until.findObject(By.text(t)), ms) } ?: throw AssertionError("not on screen: $t").also { shot("99-missing") }
     private fun tap(t: String) { find(t).click(); note("tapped $t"); Thread.sleep(500) }
     private fun scrollTo(t: String) { repeat(6) { if (dev.hasObject(By.text(t))) return; dev.swipe(dev.displayWidth / 2, dev.displayHeight * 9 / 10, dev.displayWidth / 2, dev.displayHeight * 7 / 10, 12) } }
     @Before fun open() { dev.executeShellCommand("mkdir -p $dir"); for (p in listOf("CAMERA", "POST_NOTIFICATIONS")) dev.executeShellCommand("pm grant ${ctx.packageName} android.permission.$p"); ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); find("TeleScan", 30_000) }

@@ -12,7 +12,7 @@ The first test phone is a T-Mobile REVVL 7 Pro 5G, but nothing in the app is spe
 2. Tap **Start scanning**. Focus, exposure and colour lock, and photos are taken for you as you move.
 3. Walk one slow lap level with the object, then one from higher up looking down. 40 to 80 photos is typical.
 4. Tap **Build**. You can leave the app while it works.
-5. Set the size, clean up, and export STL, OBJ, PLY or GLB.
+5. Set the size, clean up, then print it or export it.
 
 Keep the object still and move the phone. A turntable won't work unless the background is completely plain.
 
@@ -29,6 +29,38 @@ Photos alone give the right shape but not the size, so TeleScan needs one known 
 Caliper readings overrule ruler readings. With several readings, they are averaged and the app shows how far they disagree. Inch fractions like `2 5/8` work.
 
 **Phone calibration** is a normal scan with a ruler in it. It works on any phone because the lens is solved from the photos themselves: focal length, distortion and optical centre. Later scans start from the learned values and keep refining them.
+
+## Weak spots
+
+**View > Weak spots** colours the model by how well each area was seen. Yellow was seen by few photos, and red was filled in rather than measured. Use **Options > Add photos**, take a few slow close shots of those places, and build again.
+
+## Printing
+
+The **Print** tab slices on the phone and saves G-code. It does walls, solid top and bottom skins, grid infill, supports, a skirt or brim, slower small layers for cooling, and a layer-by-layer preview.
+
+| Printer | Bed | Notes |
+|---|---|---|
+| Artillery Sidewinder X3 Pro | 240 x 240 x 260 mm | Loads the saved bed levelling (`M420 S1`) |
+| Snapmaker Original | 125 x 125 x 125 mm | Held to 250 °C nozzle and 80 °C bed |
+| Other printer, 220 mm bed | 220 x 220 x 250 mm | Safe general settings |
+| My printer | Anything | Set the size, limits, start and end G-code yourself |
+
+It writes standard Marlin G-code, which Marlin and Klipper printers run. For Bambu Lab and other printers with their own file type, export 3MF and open it in their slicer.
+
+**No G-code from TeleScan has been run on a real printer yet.** Stay with the first print, and check that the bed and nozzle heat to what you chose and the first layer goes down properly.
+
+## Export
+
+| File | For |
+|---|---|
+| 3MF | Printing. Sealed, in real millimetres, flat on the bed |
+| STL | Any slicer |
+| STEP | CAD (FreeCAD, Fusion). A solid whose flat sides are real, selectable faces. Curved areas are many small flat facets, not true cylinders |
+| Light OBJ | Editing in Blender or Tinkercad, about 20,000 triangles |
+| GLB | Viewing and sharing, full colour |
+| PLY | Measuring in CloudCompare, every point |
+
+**Make flat sides truly flat** finds flat areas, levels them, and sharpens the edges where they meet. Turn it off for organic shapes.
 
 ## How accurate is it?
 
@@ -50,11 +82,13 @@ Real phones will do worse: rolling shutter, focus, motion blur and lighting aren
 
 ## How it works
 
-`engine/` is portable C++17 with no Android code. Its only dependency is Eigen (MPL2, bundled).
+`engine/` is portable C++17 with no Android code. It bundles Eigen (MPL2) for maths and Clipper2 (Boost licence) for polygon offsets in the slicer.
 
 - `keypoints`, `geometry`, `sfm`: SIFT features, five-point and P3P solvers, incremental structure from motion, bundle adjustment with a self-calibrating lens
 - `mvs`: coarse-to-fine PatchMatch stereo, cross-checked between photos
 - `mesh`: sparse signed-distance fusion, surface nets, table removal, hole closing, export
+- `part`: flat-side detection, triangle reduction, STEP and 3MF
+- `slicer`: the print planner and G-code writer
 - `guide`: live tracking that decides when to take the next photo
 - `tools/simulate.cpp`: the accuracy test
 
