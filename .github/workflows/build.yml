@@ -88,13 +88,19 @@ jobs:
       - name: Allow hardware acceleration
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest && break; sleep 60; done
+      - name: Build the sample model on the PC, so the screens can be tested without waiting for a slow emulator
+        run: |
+          cmake -S engine -B b -DCMAKE_CXX_FLAGS=-march=x86-64-v3 >/dev/null && cmake --build b -j4 --target scan_photos >/dev/null
+          mkdir -p ppm; if ! command -v convert >/dev/null; then sudo apt-get install -y imagemagick >/dev/null; fi
+          for f in app/src/main/assets/sample/*.jpg; do convert "$f" -depth 8 ppm/$(basename "$f" .jpg).ppm; done
+          b/scan_photos sample 0.85 0 ppm/*.ppm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          cores: 4
+          cores: 3
           ram-size: 5120M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
           script: bash .github/device-test.sh
