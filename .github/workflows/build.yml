@@ -101,8 +101,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           cores: 3
-          ram-size: 5120M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back virtualscene
           script: bash .github/device-test.sh
       - name: Report
         if: always() && github.event_name != 'pull_request'

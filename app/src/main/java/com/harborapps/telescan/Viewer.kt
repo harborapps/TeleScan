@@ -31,7 +31,7 @@ class ModelView(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer {
     var onTap: ((FloatArray, FloatArray) -> Unit)? = null; var onMoved: (() -> Unit)? = null
     /** 0 plain, 1 colour, 2 weak spots */ @Volatile var look = 1; @Volatile var gridStep = 0f    // model units, 0 = no grid
     private var yaw = -0.9f; private var pitch = 0.55f; private var dist = 3f; private val target = floatArrayOf(0f, 0f, 0f); private var size = 1f
-    private var mesh: MeshData? = null; private var prog = 0; private var lineProg = 0; private val buf = IntArray(2); private var count = 0; private var grid: ByteBuffer? = null; private var gridCount = 0; private var gridFor = 0f; private var fresh = true; private var framed = false
+    private var mesh: MeshData? = null; private var prog = 0; private var lineProg = 0; private val buf = IntArray(3); private var count = 0; private var gridCount = 0; private var gridFor = 0f; private var fresh = true; private var framed = false
 
     init {
         setEGLContextClientVersion(3); setEGLConfigChooser(8, 8, 8, 8, 24, 0); setRenderer(this); renderMode = RENDERMODE_WHEN_DIRTY; preserveEGLContextOnPause = true
@@ -64,7 +64,7 @@ class ModelView(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer {
     override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) {
         prog = program("layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 c; uniform mat4 m; out vec3 N; out vec4 C; void main(){ gl_Position=m*vec4(p,1.0); N=n; C=c; }",
             "precision mediump float; in vec3 N; in vec4 C; uniform vec3 e; uniform float k; out vec4 o; void main(){ vec3 n=normalize(N); if(!gl_FrontFacing) n=-n; float h=max(dot(n,normalize(e+vec3(0.0,0.0,0.6))),0.0); float a=0.5+0.5*n.z; vec3 clay=vec3(0.80,0.85,0.88)*(0.28*a+0.12+0.68*h); vec3 col=C.rgb*(0.75+0.35*h); vec3 weak=mix(vec3(0.85,0.25,0.18),mix(vec3(0.97,0.76,0.15),clay,smoothstep(0.22,0.42,C.a)),smoothstep(0.04,0.2,C.a))*(0.5+0.6*h); o=vec4(gl_FrontFacing?(k>1.5?weak:mix(clay,col,k)):vec3(0.45,0.22,0.2),1.0); }")
-        lineProg = program("layout(location=0) in vec3 p; uniform mat4 m; void main(){ gl_Position=m*vec4(p,1.0); }", "precision mediump float; out vec4 o; void main(){ o=vec4(0.20,0.36,0.44,1.0); }"); glGenBuffers(2, buf, 0); fresh = true; glEnable(GL_DEPTH_TEST)
+        lineProg = program("layout(location=0) in vec3 p; uniform mat4 m; void main(){ gl_Position=m*vec4(p,1.0); }", "precision mediump float; out vec4 o; void main(){ o=vec4(0.20,0.36,0.44,1.0); }"); glGenBuffers(3, buf, 0); fresh = true; gridFor = 0f; glEnable(GL_DEPTH_TEST)
     }
     override fun onSurfaceChanged(g: GL10?, w: Int, h: Int) { glViewport(0, 0, w, h); post { onMoved?.invoke() } }
     override fun onDrawFrame(g: GL10?) {
@@ -75,6 +75,6 @@ class ModelView(ctx: Context) : GLSurfaceView(ctx), GLSurfaceView.Renderer {
         glBindBuffer(GL_ARRAY_BUFFER, 0); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); glDisableVertexAttribArray(1); glDisableVertexAttribArray(2)
     }
     private fun drawGrid(t: FloatArray) { val s = gridStep; if (s <= 0) return
-        if (gridFor != s) { gridFor = s; val n = 12; val f = ByteBuffer.allocateDirect((2 * n + 1) * 4 * 12).order(ByteOrder.nativeOrder()); val r = n * s; for (i in -n..n) { val q = i * s; for (v in floatArrayOf(q, -r, 0f, q, r, 0f, -r, q, 0f, r, q, 0f)) f.putFloat(v) }; f.rewind(); grid = f; gridCount = (2 * n + 1) * 4 }
-        glUseProgram(lineProg); glUniformMatrix4fv(glGetUniformLocation(lineProg, "m"), 1, false, t, 0); glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, false, 0, grid); glDrawArrays(GL_LINES, 0, gridCount) }
+        if (gridFor != s) { gridFor = s; val n = 12; val f = ByteBuffer.allocateDirect((2 * n + 1) * 4 * 12).order(ByteOrder.nativeOrder()); val r = n * s; for (i in -n..n) { val q = i * s; for (v in floatArrayOf(q, -r, 0f, q, r, 0f, -r, q, 0f, r, q, 0f)) f.putFloat(v) }; f.rewind(); glBindBuffer(GL_ARRAY_BUFFER, buf[2]); glBufferData(GL_ARRAY_BUFFER, f.capacity(), f, GL_STATIC_DRAW); gridCount = (2 * n + 1) * 4 }
+        glUseProgram(lineProg); glUniformMatrix4fv(glGetUniformLocation(lineProg, "m"), 1, false, t, 0); glEnableVertexAttribArray(0); glBindBuffer(GL_ARRAY_BUFFER, buf[2]); glVertexAttribPointer(0, 3, GL_FLOAT, false, 0, 0); glDrawArrays(GL_LINES, 0, gridCount); glBindBuffer(GL_ARRAY_BUFFER, 0) }
 }
