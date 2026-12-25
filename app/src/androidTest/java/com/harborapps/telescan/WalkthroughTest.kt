@@ -25,7 +25,7 @@ class WalkthroughTest {
 
     @Test fun sampleScan() {
         shot("01-home"); Settings(ui.activity).detail = 0; tap("Try the sample"); ui.waitUntil(30_000) { ui.onAllNodesWithText("Build model").fetchSemanticsNodes().isNotEmpty() }; shot("02-ready"); tap("Build model"); Thread.sleep(8000); shot("03-building")
-        val store = Store(ui.activity); val id = store.list().first().id; val t0 = System.currentTimeMillis(); while (store.load(id)!!.status == ScanMeta.WORKING && System.currentTimeMillis() - t0 < 25 * 60_000) Thread.sleep(1000)
+        val store = Store(ui.activity); val id = store.list().first().id; val t0 = System.currentTimeMillis(); while (store.load(id)!!.status == ScanMeta.WORKING && System.currentTimeMillis() - t0 < 15 * 60_000L) Thread.sleep(1000)
         val m = store.load(id)!!; assertEquals(m.error, ScanMeta.READY, m.status); File(out, "time.txt").writeText("build took ${(System.currentTimeMillis() - t0) / 1000}s\n")
         // Size it from the engine's own ruler maths: true marks at (-60,-34,1) and (60,-34,1) are checked on the PC; here check caliper faces scale consistently.
         val h = Native.open(store.model(id).path); assertTrue(h != 0L); val q = Native.info(h); val e = Native.edit(h, true, true, true, 1, 0f, 0f)!!; val dx = (e[4] - e[1]).toDouble(); val dy = (e[5] - e[2]).toDouble(); val dz = (e[6] - e[3]).toDouble()

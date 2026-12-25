@@ -72,6 +72,12 @@ jobs:
 
   device:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: device
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
