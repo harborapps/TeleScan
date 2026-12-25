@@ -1,43 +1,68 @@
 --------- beginning of main
-12-25 15:06:35.616  3625  3625 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 15:06:35.620  3625  3625 I AndroidRuntime: Using default boot image
-12-25 15:06:35.620  3625  3625 I AndroidRuntime: Leaving lock profiling enabled
-12-25 15:06:35.873  3625  3625 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 15:06:43.903  3662  3843 I TeleScan: TEST shot 01-home
-12-25 15:06:44.111  3662  3843 I TeleScan: TEST tapped Try the sample
-12-25 15:06:46.386  3662  3843 I TeleScan: TEST shot 02-ready
-12-25 15:06:53.202  3625  3625 I AndroidRuntime: VM exiting with result code 0.
-12-25 15:06:53.536  4841  4841 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 15:06:53.539  4841  4841 I AndroidRuntime: Using default boot image
-12-25 15:06:53.539  4841  4841 I AndroidRuntime: Leaving lock profiling enabled
-12-25 15:06:53.655  4841  4841 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 15:06:56.597  4859  4930 I TeleScan: TEST tapped Phone
-12-25 15:06:58.266  4859  4930 I TeleScan: TEST shot 20-phone
-12-25 15:06:58.283  4859  4930 I TeleScan: TEST TeleScan camera report|Google sdk_gphone64_x86_64, Android 14 (API 34)|TeleScan 0.1.10||Camera 10 (rear, open to apps)|  level: limited|  largest photo: 1280x960|  focal length: 1.0 mm, sensor: 2.56 x 1.92 mm|  scan photo: 1280x960, focal/long edge: 0.3906, view: 104 deg|  RAW: false, manual exposure: false, depth output: false|  closest focus: 0.1 diopters, focus distance scale: approximate|  factory lens calibration: none|  distortion: none|  position: none||Can run at the same time: none reported|Learned lens: not calibrated yet|
-12-25 15:07:00.749  4859  4930 I TeleScan: TEST tapped New scan
-12-25 15:07:09.610  4859  4930 I TeleScan: TEST shot 21-aim
-12-25 15:07:10.040  4859  4930 I TeleScan: TEST tapped Start scanning
-12-25 15:07:22.258  4859  4930 I TeleScan: TEST shot 22-scanning
-12-25 15:07:22.269  4859  4930 I TeleScan: TEST photos on emulator camera: 1
-12-25 15:07:23.911  4841  4841 I AndroidRuntime: VM exiting with result code 0.
-12-25 15:07:24.293  5587  5587 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 15:07:24.297  5587  5587 I AndroidRuntime: Using default boot image
-12-25 15:07:24.297  5587  5587 I AndroidRuntime: Leaving lock profiling enabled
-12-25 15:07:24.644  5587  5587 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 15:07:29.237  5608  5630 I TeleScan: TEST tapped Try the sample
-12-25 15:07:30.099  5608  5630 I TeleScan: TEST tapped Build model
-12-25 15:07:37.808  5608  5630 I TeleScan: TEST shot 03-building
-12-25 15:07:39.571  5608  5684 I TeleScan: 9s Comparing photos
-12-25 15:08:04.782  5608  5684 I TeleScan: 34s Working out camera positions
-12-25 15:08:08.477  5608  5684 I TeleScan: 38s Calibrating the lens from the photos
-12-25 15:08:09.537  5608  5684 I TeleScan: 39s Preparing photos
-12-25 15:08:13.076  5608  5684 I TeleScan: 42s Measuring depth in every photo
-12-25 15:08:44.964  5608  5684 I TeleScan: 74s Cross-checking depth
-12-25 15:08:46.131  5608  5684 I TeleScan: 75s Building the surface
-12-25 15:08:50.203  5608  5630 I TeleScan: TEST build 72s ready 
-12-25 15:08:52.183  5608  5630 I TeleScan: TEST photos 32.0/32.0 rms 0.49543087234404076 size 40.864976843586874 60.68608382347186 50
-12-25 15:08:53.202  5608  5630 I TeleScan: TEST part volume 73041.19 (true 73404) open 0.0 flats 6.0
-12-25 15:08:53.268  5608  5630 I TeleScan: TEST Artillery Sidewinder X3 Pro: layers 250.0 minutes 77.36544069445607 grams 24.72884845815315
-12-25 15:08:53.323  5608  5630 I TeleScan: TEST Snapmaker Original: layers 250.0 minutes 141.01483667019528 grams 24.72884845815315
-12-25 15:08:53.378  5608  5630 I TeleScan: TEST Other printer, 220 mm bed: layers 250.0 minutes 116.00151408928829 grams 24.72884845815315
-12-25 15:08:54.238  5587  5587 I AndroidRuntime: VM exiting with result code 0.
+12-25 15:18:40.268  3684  3684 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:18:40.299  3684  3684 I AndroidRuntime: Using default boot image
+12-25 15:18:40.299  3684  3684 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:18:40.473  3684  3684 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 15:18:52.530  3737  3985 I TeleScan: TEST shot 01-home
+12-25 15:18:52.779  3737  3985 I TeleScan: TEST tapped Try the sample
+12-25 15:18:55.045  3737  3985 I TeleScan: TEST shot 02-ready
+12-25 15:19:02.742  3737  3985 I TeleScan: TEST tapped Sample block
+12-25 15:19:09.724  3737  3985 I TeleScan: TEST shot 04-model
+12-25 15:19:11.004  3737  3985 I TeleScan: TEST tapped Weak spots
+12-25 15:19:14.051  3737  3985 I TeleScan: TEST shot 05-weak
+12-25 15:19:14.453  3737  3985 I TeleScan: TEST tapped Plain
+12-25 15:19:15.533  3737  3985 I TeleScan: TEST tapped Size
+12-25 15:19:19.288  3737  3985 I TeleScan: TEST shot 06-measure
+12-25 15:19:19.735  3737  3985 I TeleScan: TEST tapped Clean up
+12-25 15:19:21.828  3737  3985 I TeleScan: TEST shot 07-cleanup
+12-25 15:19:22.167  3737  3985 I TeleScan: TEST tapped Export
+12-25 15:19:24.191  3737  3985 I TeleScan: TEST shot 08-export
+12-25 15:19:24.584  3737  3985 I TeleScan: TEST tapped STEP
+12-25 15:19:26.720  3737  3985 I TeleScan: TEST shot 09-step
+12-25 15:19:27.039  3737  3985 I TeleScan: TEST tapped Print
+12-25 15:19:32.835  3737  3985 I TeleScan: TEST shot 10-print
+12-25 15:19:35.989  3737  3985 I TeleScan: TEST tapped Choose your printer
+12-25 15:19:37.819  3737  3985 I TeleScan: TEST shot 11-printers
+12-25 15:19:38.605  3737  3985 I TeleScan: TEST tapped Artillery Sidewinder X3 Pro
+12-25 15:19:41.211  3737  3985 I TeleScan: TEST shot 12-settings
+12-25 15:19:48.046  3737  3985 I TeleScan: TEST shot 13-settings2
+12-25 15:19:55.661  3737  3985 I TeleScan: TEST shot 14-sliced
+12-25 15:19:58.609  3737  3985 I TeleScan: TEST shot 14b-layer
+12-25 15:19:58.792  3737  3985 I TeleScan: TEST tapped Size
+12-25 15:20:00.091  3737  3985 I TeleScan: TEST tapped Size with a ruler
+12-25 15:20:06.237  3737  3985 I TeleScan: TEST shot 15-ruler
+12-25 15:20:07.985  3684  3684 I AndroidRuntime: VM exiting with result code 0.
+12-25 15:20:08.333  6221  6221 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:20:08.344  6221  6221 I AndroidRuntime: Using default boot image
+12-25 15:20:08.344  6221  6221 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:20:08.544  6221  6221 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 15:20:11.642  6236  6256 I TeleScan: TEST tapped Phone
+12-25 15:20:13.297  6236  6256 I TeleScan: TEST shot 20-phone
+12-25 15:20:13.308  6236  6256 I TeleScan: TEST TeleScan camera report|Google sdk_gphone64_x86_64, Android 14 (API 34)|TeleScan 0.1.11||Camera 10 (rear, open to apps)|  level: limited|  largest photo: 1280x960|  focal length: 1.0 mm, sensor: 2.56 x 1.92 mm|  scan photo: 1280x960, focal/long edge: 0.3906, view: 104 deg|  RAW: false, manual exposure: false, depth output: false|  closest focus: 0.1 diopters, focus distance scale: approximate|  factory lens calibration: none|  distortion: none|  position: none||Can run at the same time: none reported|Learned lens: not calibrated yet|
+12-25 15:20:15.306  6236  6256 I TeleScan: TEST tapped New scan
+12-25 15:20:24.416  6236  6256 I TeleScan: TEST shot 21-aim
+12-25 15:20:25.005  6236  6256 I TeleScan: TEST tapped Start scanning
+12-25 15:20:37.217  6236  6256 I TeleScan: TEST shot 22-scanning
+12-25 15:20:37.219  6236  6256 I TeleScan: TEST photos on emulator camera: 1
+12-25 15:20:39.384  6221  6221 I AndroidRuntime: VM exiting with result code 0.
+12-25 15:20:39.719  6442  6442 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:20:39.727  6442  6442 I AndroidRuntime: Using default boot image
+12-25 15:20:39.730  6442  6442 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:20:40.010  6442  6442 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 15:20:43.461  6460  6481 I TeleScan: TEST tapped Try the sample
+12-25 15:20:44.138  6460  6481 I TeleScan: TEST tapped Build model
+12-25 15:20:51.028  6460  6515 I TeleScan: 6s Comparing photos
+12-25 15:20:51.908  6460  6481 I TeleScan: TEST shot 03-building
+12-25 15:21:17.489  6460  6515 I TeleScan: 33s Working out camera positions
+12-25 15:21:20.064  6460  6515 I TeleScan: 35s Calibrating the lens from the photos
+12-25 15:21:20.850  6460  6515 I TeleScan: 36s Preparing photos
+12-25 15:21:25.846  6460  6515 I TeleScan: 41s Measuring depth in every photo
+12-25 15:22:13.957  6460  6515 I TeleScan: 89s Cross-checking depth
+12-25 15:22:15.244  6460  6515 I TeleScan: 91s Building the surface
+12-25 15:22:19.194  6460  6481 I TeleScan: TEST build 87s ready 
+12-25 15:22:21.552  6460  6481 I TeleScan: TEST photos 32.0/32.0 rms 0.49543087234404076 size 40.864976843586874 60.68608382347186 50
+12-25 15:22:23.441  6460  6481 I TeleScan: TEST part volume 73041.19 (true 73404) open 0.0 flats 6.0
+12-25 15:22:23.525  6460  6481 I TeleScan: TEST Artillery Sidewinder X3 Pro: layers 250.0 minutes 77.36544069445607 grams 24.72884845815315
+12-25 15:22:23.592  6460  6481 I TeleScan: TEST Snapmaker Original: layers 250.0 minutes 141.01483667019528 grams 24.72884845815315
+12-25 15:22:23.660  6460  6481 I TeleScan: TEST Other printer, 220 mm bed: layers 250.0 minutes 116.00151408928829 grams 24.72884845815315
+12-25 15:22:24.636  6442  6442 I AndroidRuntime: VM exiting with result code 0.

@@ -10,35 +10,14 @@ INSTRUMENTATION_STATUS: class=com.harborapps.telescan.WalkthroughTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=1
-INSTRUMENTATION_STATUS: stack=androidx.test.uiautomator.StaleObjectException
-	at androidx.test.uiautomator.UiObject2.getAccessibilityNodeInfo(UiObject2.java:1018)
-	at androidx.test.uiautomator.UiObject2.click(UiObject2.java:516)
-	at com.harborapps.telescan.WalkthroughTest.tap(WalkthroughTest.kt:23)
-	at com.harborapps.telescan.WalkthroughTest.screens(WalkthroughTest.kt:32)
-
-INSTRUMENTATION_STATUS: stream=
-Error in screens(com.harborapps.telescan.WalkthroughTest):
-androidx.test.uiautomator.StaleObjectException
-	at androidx.test.uiautomator.UiObject2.getAccessibilityNodeInfo(UiObject2.java:1018)
-	at androidx.test.uiautomator.UiObject2.click(UiObject2.java:516)
-	at com.harborapps.telescan.WalkthroughTest.tap(WalkthroughTest.kt:23)
-	at com.harborapps.telescan.WalkthroughTest.screens(WalkthroughTest.kt:32)
-
+INSTRUMENTATION_STATUS: stream=.
 INSTRUMENTATION_STATUS: test=screens
-INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 14.254
-There was 1 failure:
-1) screens(com.harborapps.telescan.WalkthroughTest)
-androidx.test.uiautomator.StaleObjectException
-	at androidx.test.uiautomator.UiObject2.getAccessibilityNodeInfo(UiObject2.java:1018)
-	at androidx.test.uiautomator.UiObject2.click(UiObject2.java:516)
-	at com.harborapps.telescan.WalkthroughTest.tap(WalkthroughTest.kt:23)
-	at com.harborapps.telescan.WalkthroughTest.screens(WalkthroughTest.kt:32)
+Time: 81.372
 
-FAILURES!!!
-Tests run: 1,  Failures: 1
+OK (1 test)
 
 
 INSTRUMENTATION_CODE: -1
@@ -59,7 +38,7 @@ INSTRUMENTATION_STATUS: test=camera
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 29.463
+Time: 30.22
 
 OK (1 test)
 
@@ -82,7 +61,7 @@ INSTRUMENTATION_STATUS: test=sampleScan
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 88.206
+Time: 103.85
 
 OK (1 test)
 
