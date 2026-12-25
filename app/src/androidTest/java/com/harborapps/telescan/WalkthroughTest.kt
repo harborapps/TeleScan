@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.*
@@ -20,7 +21,8 @@ class WalkthroughTest {
     private fun note(t: String) { Log.i("TeleScan", "TEST $t") }
     private fun shot(n: String) { Thread.sleep(900); dev.executeShellCommand("screencap -p $dir/$n.png"); note("shot $n") }
     private fun find(t: String, ms: Long = 15_000) = run { dev.findObject(By.text("Wait"))?.click() /* a slow emulator's own dialog */ }.let { dev.wait(Until.findObject(By.text(t)), ms) } ?: throw AssertionError("not on screen: $t").also { shot("99-missing") }
-    private fun tap(t: String) { find(t).click(); note("tapped $t"); Thread.sleep(500) }
+    /** The screen can redraw between finding something and tapping it, so look again when that happens. */
+    private fun tap(t: String) { for (i in 1..4) { try { find(t).click(); break } catch (e: StaleObjectException) { if (i == 4) throw e; Thread.sleep(700) } }; note("tapped $t"); Thread.sleep(500) }
     private fun scrollTo(t: String) { repeat(6) { if (dev.hasObject(By.text(t))) return; dev.swipe(dev.displayWidth / 2, dev.displayHeight * 9 / 10, dev.displayWidth / 2, dev.displayHeight * 7 / 10, 12) } }
     @Before fun open() { dev.executeShellCommand("mkdir -p $dir"); for (p in listOf("CAMERA", "POST_NOTIFICATIONS")) dev.executeShellCommand("pm grant ${ctx.packageName} android.permission.$p"); ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); find("TeleScan", 30_000) }
 
@@ -29,7 +31,7 @@ class WalkthroughTest {
         shot("01-home"); tap("Try the sample"); find("Build model", 30_000); shot("02-ready"); val store = Store(ctx); val m = store.list().first(); val id = m.id
         store.model(id).outputStream().use { o -> android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("cat /data/local/tmp/sample.tsn")).use { it.copyTo(o) } }
         val h = Native.open(store.model(id).path); assertTrue(h != 0L); val e = Native.edit(h, true, true, true, 1, 0f, 0f)!!; Native.close(h); store.save(m.copy(status = ScanMeta.READY, readings = listOf(Reading(Reading.CALIPER, (e[6] - e[3]).toDouble(), 50.0))))
-        ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); tap("Sample block"); Thread.sleep(5000); shot("04-model"); tap("Weak spots"); shot("05-weak"); tap("Plain")
+        ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); find("New scan", 30_000); Thread.sleep(1500); tap("Sample block"); Thread.sleep(5000); shot("04-model"); tap("Weak spots"); shot("05-weak"); tap("Plain")
         tap("Size"); dev.click(dev.displayWidth * 42 / 100, dev.displayHeight * 33 / 100); Thread.sleep(900); dev.click(dev.displayWidth * 60 / 100, dev.displayHeight * 33 / 100); shot("06-measure"); tap("Clean up"); shot("07-cleanup"); tap("Export"); shot("08-export"); tap("STEP"); shot("09-step")
         tap("Print"); Thread.sleep(4000); shot("10-print"); tap("Choose your printer"); shot("11-printers"); tap("Artillery Sidewinder X3 Pro"); Thread.sleep(800); shot("12-settings"); scrollTo("Slice"); shot("13-settings2"); dev.click(dev.displayWidth / 2, dev.displayHeight * 93 / 100); Thread.sleep(6000); shot("14-sliced"); dev.click(dev.displayWidth / 2, dev.displayHeight * 72 / 100); Thread.sleep(1500); shot("14b-layer")
         tap("Size"); tap("Size with a ruler"); Thread.sleep(3000); dev.click(dev.displayWidth * 40 / 100, dev.displayHeight * 45 / 100); Thread.sleep(800); dev.click(dev.displayWidth * 60 / 100, dev.displayHeight * 48 / 100); shot("15-ruler")
