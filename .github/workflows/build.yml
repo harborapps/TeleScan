@@ -37,7 +37,7 @@ jobs:
           TELESCAN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.TELESCAN_KEY_PASSWORD }}
         run: |
           set -o pipefail
-          ./gradlew --no-daemon assembleRelease 2>&1 | tee build.log
+          for i in 1 2 3; do ./gradlew --no-daemon assembleRelease 2>&1 | tee build.log && break; grep -q 'Too Many Requests' build.log || exit 1; sleep 60; done
           cp app/build/outputs/apk/release/app-release.apk TeleScan.apk
 
       - name: Report
@@ -81,7 +81,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Allow hardware acceleration
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+      - run: for i in 1 2 3; do ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest && break; sleep 60; done
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
