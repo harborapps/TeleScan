@@ -1,5 +1,6 @@
-build success aa223ce10045c5077fdb35c7e19333a4e158c7ae
--rw-r--r-- 1 runner runner 11361117 Dec 25 08:07 TeleScan.apk
+build success c3c07892bc160c5142b03727f58df28ec732248d
+-rw-r--r-- 1 runner runner 11361117 Dec 25 08:18 TeleScan.apk
+> Task :app:generateReleaseResValues
 > Task :app:checkReleaseAarMetadata
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
@@ -11,47 +12,46 @@ build success aa223ce10045c5077fdb35c7e19333a4e158c7ae
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
 > Task :app:javaPreCompileRelease
-> Task :app:processReleaseManifestForPackage
 > Task :app:extractProguardFiles
-> Task :app:processReleaseResources
 > Task :app:configureCMakeRelease[arm64-v8a]
-> Task :app:compileReleaseKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+> Task :app:processReleaseManifestForPackage
 > Task :app:buildCMakeRelease[arm64-v8a]
-> Task :app:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:generateReleaseLintVitalReportModel
 > Task :app:configureCMakeRelease[armeabi-v7a]
-> Task :app:lintVitalAnalyzeRelease
 > Task :app:buildCMakeRelease[armeabi-v7a]
-> Task :app:lintVitalReportRelease
 > Task :app:configureCMakeRelease[x86_64]
-> Task :app:lintVitalRelease
 > Task :app:buildCMakeRelease[x86_64]
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:checkReleaseDuplicateClasses
-> Task :app:mergeReleaseArtProfile
-> Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:processReleaseJavaRes
 > Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
-> Task :app:mergeReleaseNativeLibs
-> Task :app:mergeReleaseJavaResource
 > Task :app:mergeReleaseAssets
-> Task :app:stripReleaseDebugSymbols
 > Task :app:compressReleaseAssets
-> Task :app:expandReleaseArtProfileWildcards
 > Task :app:extractReleaseVersionControlInfo
-> Task :app:extractReleaseNativeSymbolTables
+> Task :app:processReleaseResources
 > Task :app:collectReleaseDependencies
+> Task :app:mergeReleaseNativeLibs
+> Task :app:stripReleaseDebugSymbols
 > Task :app:sdkReleaseDependencyData
-> Task :app:mergeReleaseNativeDebugMetadata
+> Task :app:convertLinkedResourcesToProtoRelease
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:convertLinkedResourcesToProtoRelease
+> Task :app:mergeReleaseNativeDebugMetadata
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:lintVitalAnalyzeRelease
 > Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:shrinkReleaseRes
 > Task :app:convertShrunkResourcesToBinaryRelease
@@ -59,4 +59,4 @@ e: The daemon has terminated unexpectedly on startup attempt #1 with error code:
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-BUILD SUCCESSFUL in 4m 22s
+BUILD SUCCESSFUL in 4m 27s
