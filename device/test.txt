@@ -6,16 +6,22 @@ INSTRUMENTATION_STATUS: stream=
 com.harborapps.telescan.WalkthroughTest:
 INSTRUMENTATION_STATUS: test=camera
 INSTRUMENTATION_STATUS_CODE: 1
-s_glBindAttribLocation: bind attrib 0 name position
-s_glBindAttribLocation: bind attrib 1 name color
-s_glBindAttribLocation: bind attrib 2 name localCoord
 INSTRUMENTATION_STATUS: class=com.harborapps.telescan.WalkthroughTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=2
-INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: not on screen: TeleScan
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.open(WalkthroughTest.kt:25)
+
+INSTRUMENTATION_STATUS: stream=
+Error in camera(com.harborapps.telescan.WalkthroughTest):
+java.lang.AssertionError: not on screen: TeleScan
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.open(WalkthroughTest.kt:25)
+
 INSTRUMENTATION_STATUS: test=camera
-INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS_CODE: -2
 INSTRUMENTATION_STATUS: class=com.harborapps.telescan.WalkthroughTest
 INSTRUMENTATION_STATUS: current=2
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
@@ -23,3 +29,37 @@ INSTRUMENTATION_STATUS: numtests=2
 INSTRUMENTATION_STATUS: stream=
 INSTRUMENTATION_STATUS: test=sampleScan
 INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.harborapps.telescan.WalkthroughTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: not on screen: TeleScan
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.open(WalkthroughTest.kt:25)
+
+INSTRUMENTATION_STATUS: stream=
+Error in sampleScan(com.harborapps.telescan.WalkthroughTest):
+java.lang.AssertionError: not on screen: TeleScan
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.open(WalkthroughTest.kt:25)
+
+INSTRUMENTATION_STATUS: test=sampleScan
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 64.216
+There were 2 failures:
+1) camera(com.harborapps.telescan.WalkthroughTest)
+java.lang.AssertionError: not on screen: TeleScan
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.open(WalkthroughTest.kt:25)
+2) sampleScan(com.harborapps.telescan.WalkthroughTest)
+java.lang.AssertionError: not on screen: TeleScan
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.open(WalkthroughTest.kt:25)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1
