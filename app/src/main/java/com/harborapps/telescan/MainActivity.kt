@@ -132,7 +132,8 @@ private fun hint(u: CaptureUi, cal: Boolean, lens: Lens): Pair<String, Boolean> 
     u.blurred >= 2 -> "Photos are coming out blurry. Hold steadier or add light." to true
     u.light < .12f -> "Too dark. Turn on a lamp or the phone light." to true
     u.detail < .12f -> "Very plain surface. Put it on newspaper or patterned cloth." to true
-    u.speed > .03f -> "Slow down" to true
+    u.behind && u.auto -> "Stop for a moment so it can catch up" to true
+    u.speed > .15f && u.auto -> "Slow down. Fast moves leave gaps." to true
     u.overlap < .4f -> "Go back a little, it lost its place" to true
     u.count >= Capture.MAX -> "That's plenty of photos. Tap Build." to false
     u.laps == 0 -> "Walk slowly around the object. Keep it centred." to false
@@ -163,6 +164,9 @@ private fun hint(u: CaptureUi, cal: Boolean, lens: Lens): Pair<String, Boolean> 
         "How accurate is it?" to "It depends on light, distance and the lens, so check rather than trust. Size a scan with one caliper reading, then measure a second place and compare. The Size tab shows how far readings disagree.",
         "Ruler or calipers?" to "A ruler or tape gets most scans right to a few tenths of a millimetre over a hand-sized object. Calipers are better for parts that have to fit.",
         "Does anything leave my phone?" to "No. Photos are processed here and TeleScan has no internet permission.",
+        "What are weak spots?" to "Places that too few photos saw clearly. Yellow is thin and red was filled in by guesswork. Use Options, then Add photos, take a few slow close shots of those places, and build again.",
+        "Will the built-in slicer work with my printer?" to "It writes standard Marlin G-code, which Marlin and Klipper printers run. Printers that need their own file type, such as Bambu Lab, can open the 3MF in their own slicer. Watch the first layer of your first print.",
+        "What can I edit in CAD?" to "STEP files open as a solid in FreeCAD, Fusion and similar. Flat sides become real faces you can sketch on and cut. Curved areas are made of many small facets.",
         "Can it get the underside?" to "Not in one go. The bottom is closed flat where the object met the table.")
     Column(Modifier.fillMaxSize()) { TopLine("About", onBack = back); Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp)) { Text("TeleScan $v", style = MaterialTheme.typography.headlineSmall); Text("Free 3D scanning from ordinary photos.", color = Mid); qa.forEach { Text(it.first, Modifier.padding(top = 20.dp, bottom = 4.dp), style = MaterialTheme.typography.titleMedium); Text(it.second, style = MaterialTheme.typography.bodyLarge) }
         Spacer(Modifier.height(16.dp)); Quiet("More apps on Harbor") { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://harborapps.github.io/Harbor/"))) } }; Quiet("Source code") { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/harborapps/TeleScan"))) } } } } }

@@ -20,7 +20,7 @@ import kotlin.math.abs
 
 data class CaptureUi(
     val ready: Boolean = false, val locking: Boolean = false, val locked: Boolean = false, val auto: Boolean = true, val torch: Boolean = false,
-    val count: Int = 0, val laps: Int = 0, val turn: Float = 0f, val overlap: Float = 1f, val speed: Float = 0f, val light: Float = 0.5f, val detail: Float = 1f, val blurred: Int = 0,
+    val count: Int = 0, val laps: Int = 0, val turn: Float = 0f, val overlap: Float = 1f, val speed: Float = 0f, val light: Float = 0.5f, val detail: Float = 1f, val blurred: Int = 0, val behind: Boolean = false,
     val busy: Boolean = false, val error: String? = null,
 )
 
@@ -38,7 +38,7 @@ class Capture(private val ctx: Context, private val lens: Lens, private val dir:
     private val jpeg = ImageReader.newInstance(lens.photo.width, lens.photo.height, ImageFormat.JPEG, 3)
     private val yuv = ImageReader.newInstance(lens.analysis.width, lens.analysis.height, ImageFormat.YUV_420_888, 3)
     private val guide = Native.guideNew(); private val shooting = AtomicBoolean(false); @Volatile private var closed = false
-    private var frame = 0; private var lastShot = 0L; private var fixedExposure: Pair<Long, Int>? = null; private var last: TotalCaptureResult? = null
+    private var frame = 0; private var lastFrame = 0L; private var pace = 0f; private var lastShot = 0L; private var fixedExposure: Pair<Long, Int>? = null; private var last: TotalCaptureResult? = null
     private val sharp = ArrayDeque<Float>(); private var next = (dir.listFiles()?.mapNotNull { it.nameWithoutExtension.toIntOrNull() }?.maxOrNull() ?: -1) + 1; private var lapFrom = 0; private var setLap = false
 
     fun open(tex: SurfaceTexture) {
@@ -104,8 +104,10 @@ class Capture(private val ctx: Context, private val lens: Lens, private val dir:
             if (setLap) { setLap = false; Native.guideLap(guide, p.buffer, im.width, im.height, p.rowStride, true); Native.guideKeyframe(guide); lapFrom = next }
             val g = Native.guideFeed(guide, p.buffer, im.width, im.height, p.rowStride) ?: return
             if (frame % 12 == 0 && next - lapFrom >= 18 && Native.guideLap(guide, p.buffer, im.width, im.height, p.rowStride, false)) { lapFrom = next; ui.update { it.copy(laps = it.laps + 1) } }
-            ui.update { it.copy(turn = g[0].coerceIn(0f, 1f), overlap = g[1], speed = g[2], light = g[3], detail = g[4]) }
-            if (g[5] > 0 && ui.value.auto && ui.value.count < MAX) shoot()
+            // Speed in picture widths per second, so it means the same on a 15 and a 30 frame-a-second phone.
+            val dt = ((im.timestamp - lastFrame) / 1e9f).coerceIn(.01f, .5f); lastFrame = im.timestamp; pace = .6f * pace + .4f * g[2] / dt
+            ui.update { it.copy(turn = g[0].coerceIn(0f, 1f), overlap = g[1], speed = pace, behind = g[0] > 1.7f, light = g[3], detail = g[4]) }
+            if (g[0] >= 1f && pace < .11f && ui.value.auto && ui.value.count < MAX) shoot()
         } finally { im.close() }
     }
 
@@ -125,7 +127,7 @@ class Capture(private val ctx: Context, private val lens: Lens, private val dir:
             // Compare sharpness with the recent photos. A clearly softer one is dropped and retaken.
             val bmp = Store.decode(f, 1000); val s = if (bmp != null) Native.sharpness(bmp) else 0f; bmp?.recycle(); val med = sharp.sorted().let { if (it.size >= 4) it[it.size / 2] else 0f }
             if (bmp == null || (med > 0 && s < 0.45f * med)) { f.delete(); ui.update { it.copy(blurred = it.blurred + 1) }; if (sharp.isNotEmpty() && ui.value.blurred % 4 == 3) sharp.clear() }
-            else { sharp.addLast(s); if (sharp.size > 9) sharp.removeFirst(); next++; ok = true; Native.guideKeyframe(guide); ui.update { it.copy(count = it.count + 1, blurred = 0, turn = 0f) } }
+            else { sharp.addLast(s); if (sharp.size > 9) sharp.removeFirst(); next++; ok = true; Native.guideKeyframe(guide); ui.update { it.copy(count = it.count + 1, blurred = 0, turn = 0f, behind = false) } }
         } catch (e: Exception) { fail("Couldn't save a photo. The phone may be out of storage.") } finally { im.close(); finishShot(); if (ok) Unit }
     }
 

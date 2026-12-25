@@ -45,8 +45,6 @@ android {
 }
 
 dependencies {
-    debugImplementation(platform("androidx.compose:compose-bom:2024.10.01"))
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
     val bom = platform("androidx.compose:compose-bom:2024.10.01")
     implementation(bom)
     implementation("androidx.core:core-ktx:1.13.1")
@@ -56,9 +54,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-    androidTestImplementation(bom)
     androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test:rules:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }

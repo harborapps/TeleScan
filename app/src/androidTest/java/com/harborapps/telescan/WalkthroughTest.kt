@@ -1,45 +1,44 @@
 package com.harborapps.telescan
 
-import android.graphics.Bitmap
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import android.content.Intent
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import org.junit.Assert.*
-import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import kotlin.math.abs
-import kotlin.math.sqrt
 
-/** Runs the real app and engine on a device: builds the sample scan, sizes it, exports it, and opens the camera. */
+/** Uses the installed app by tapping the screen: builds the sample scan, sizes it, prepares a print, exports, and opens the camera. */
 @RunWith(AndroidJUnit4::class)
 class WalkthroughTest {
-    @get:Rule(order = 0) val grant: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.CAMERA, android.Manifest.permission.POST_NOTIFICATIONS)
-    @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
-    private val out = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() }
-    private fun shot(n: String) { Thread.sleep(900); InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { b -> File(out, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } } }
-    private fun tap(t: String) { ui.waitUntil(20_000) { ui.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() }; ui.onAllNodesWithText(t).onFirst().performClick(); ui.waitForIdle() }
+    private val ins = InstrumentationRegistry.getInstrumentation(); private val dev = UiDevice.getInstance(ins); private val ctx = ins.targetContext; private val dir = "/data/local/tmp/shots"
+    private fun note(t: String) { Log.i("TeleScan", "TEST $t") }
+    private fun shot(n: String) { Thread.sleep(900); dev.executeShellCommand("screencap -p $dir/$n.png"); note("shot $n") }
+    private fun find(t: String, ms: Long = 15_000) = dev.wait(Until.findObject(By.text(t)), ms) ?: throw AssertionError("not on screen: $t").also { shot("99-missing") }
+    private fun tap(t: String) { find(t).click(); note("tapped $t"); Thread.sleep(500) }
+    private fun scrollTo(t: String) { repeat(6) { if (dev.hasObject(By.text(t))) return; dev.swipe(dev.displayWidth / 2, dev.displayHeight * 9 / 10, dev.displayWidth / 2, dev.displayHeight * 7 / 10, 12) } }
+    @Before fun open() { dev.executeShellCommand("mkdir -p $dir"); for (p in listOf("CAMERA", "POST_NOTIFICATIONS")) dev.executeShellCommand("pm grant ${ctx.packageName} android.permission.$p"); ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); find("TeleScan", 30_000) }
 
     @Test fun sampleScan() {
-        shot("01-home"); Settings(ui.activity).detail = 0; tap("Try the sample"); ui.waitUntil(30_000) { ui.onAllNodesWithText("Build model").fetchSemanticsNodes().isNotEmpty() }; shot("02-ready"); tap("Build model"); Thread.sleep(8000); shot("03-building")
-        val store = Store(ui.activity); val id = store.list().first().id; val t0 = System.currentTimeMillis(); while (store.load(id)!!.status == ScanMeta.WORKING && System.currentTimeMillis() - t0 < 15 * 60_000L) Thread.sleep(1000)
-        val m = store.load(id)!!; assertEquals(m.error, ScanMeta.READY, m.status); File(out, "time.txt").writeText("build took ${(System.currentTimeMillis() - t0) / 1000}s\n")
-        // Size it from the engine's own ruler maths: true marks at (-60,-34,1) and (60,-34,1) are checked on the PC; here check caliper faces scale consistently.
-        val h = Native.open(store.model(id).path); assertTrue(h != 0L); val q = Native.info(h); val e = Native.edit(h, true, true, true, 1, 0f, 0f)!!; val dx = (e[4] - e[1]).toDouble(); val dy = (e[5] - e[2]).toDouble(); val dz = (e[6] - e[3]).toDouble()
-        File(out, "time.txt").appendText("photos ${q[13]}/${q[14]} rms ${q[5]} size ratio ${dz / sqrt(dx * dx + dy * dy)}\n"); assertTrue(q[13] >= 28); assertEquals(1.0, q[11], 0.0)
-        for (f in listOf("stl", "obj", "ply", "glb")) { val o = File(ui.activity.cacheDir, "t.$f"); assertTrue(Native.export(h, o.path, f, 100f)); assertTrue(o.length() > 100_000) }; Native.close(h)
-        assertTrue("height ${dz}", dz > 0); store.save(m.copy(readings = listOf(Reading(Reading.CALIPER, dz, 50.0)))); ui.runOnUiThread { ScanService.changed.value++ }
-        Thread.sleep(3000); shot("04-model"); tap("Show colour".takeIf { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } ?: "Show plain surface"); shot("05-plain"); tap("Size")
-        val w = ui.activity.window.decorView; ui.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(w.width * .42f, w.height * .33f)) }; Thread.sleep(700); ui.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(w.width * .62f, w.height * .33f)) }; shot("06-measure")
-        tap("Clean up"); shot("07-cleanup"); tap("Export"); shot("08-export"); tap("Size"); tap("Size with a ruler"); Thread.sleep(2500)
-        ui.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(w.width * .4f, w.height * .45f)) }; Thread.sleep(500); ui.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(w.width * .6f, w.height * .5f)) }; shot("09-ruler")
+        shot("01-home"); Settings(ctx).detail = 0; tap("Try the sample"); find("Build model", 30_000); shot("02-ready"); tap("Build model"); Thread.sleep(6000); shot("03-building")
+        val store = Store(ctx); val id = store.list().first().id; val t0 = System.currentTimeMillis(); while (store.load(id)!!.status == ScanMeta.WORKING && System.currentTimeMillis() - t0 < 14 * 60_000L) Thread.sleep(1000)
+        val m = store.load(id)!!; note("build ${(System.currentTimeMillis() - t0) / 1000}s ${m.status} ${m.error}"); assertEquals(m.error, ScanMeta.READY, m.status)
+        val h = Native.open(store.model(id).path); assertTrue(h != 0L); val q = Native.info(h); val e = Native.edit(h, true, true, true, 1, 0f, 0f)!!; val dz = (e[6] - e[3]).toDouble(); val mm = 50 / dz; note("photos ${q[13]}/${q[14]} rms ${q[5]} size ${(e[4] - e[1]) * mm} ${(e[5] - e[2]) * mm} 50"); assertTrue(q[13] >= 28); assertEquals(1.0, q[11], 0.0)
+        // Files and slicing, checked directly on the device
+        val err = arrayOfNulls<String>(1); val p = Native.partNew(h, mm.toFloat(), true, 0, .1f, upright, err); assertTrue(err[0] ?: "", p != 0L); val i = Native.partInfo(p); note("part volume ${i[7]} (true 73404) open ${i[8]} flats ${i[9]}"); assertEquals(73404f, i[7], 2500f); assertEquals(0f, i[8], 0f); for (f in listOf("step", "3mf", "stl", "obj")) { val o = File(ctx.cacheDir, "t.$f"); assertTrue(f, Native.partWrite(p, o.path, f, "t")); assertTrue(o.length() > 20_000) }
+        for (pr in Printer.presets) { val s = Native.slice(p, PrintJob(pr).settings(), pr.start, pr.end); assertNull(s, s); val r = Native.sliceSave(p, File(ctx.cacheDir, "t.gcode").path, "t")!!; note("${pr.name}: layers ${r[0]} minutes ${r[1] / 60} grams ${r[3]}"); assertTrue(r[3] in 10.0..45.0) }; Native.partFree(p); Native.close(h)
+        store.save(m.copy(readings = listOf(Reading(Reading.CALIPER, dz, 50.0)))); ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); tap("Sample block"); Thread.sleep(5000); shot("04-model"); tap("Weak spots"); shot("05-weak"); tap("Plain")
+        tap("Size"); dev.click(dev.displayWidth * 42 / 100, dev.displayHeight * 33 / 100); Thread.sleep(900); dev.click(dev.displayWidth * 60 / 100, dev.displayHeight * 33 / 100); shot("06-measure"); tap("Clean up"); shot("07-cleanup"); tap("Export"); shot("08-export"); tap("STEP"); shot("09-step")
+        tap("Print"); Thread.sleep(4000); shot("10-print"); tap("Choose your printer"); shot("11-printers"); tap("Artillery Sidewinder X3 Pro"); Thread.sleep(800); shot("12-settings"); scrollTo("Slice"); shot("13-settings2"); tap("Slice"); Thread.sleep(4000); shot("14-sliced")
+        tap("Size"); tap("Size with a ruler"); Thread.sleep(3000); dev.click(dev.displayWidth * 40 / 100, dev.displayHeight * 45 / 100); Thread.sleep(800); dev.click(dev.displayWidth * 60 / 100, dev.displayHeight * 48 / 100); shot("15-ruler")
     }
     @Test fun camera() {
-        tap("Phone"); shot("10-phone"); File(out, "camera.txt").writeText(Cameras.report(ui.activity)); ui.onNodeWithContentDescription("Go back", useUnmergedTree = true).let { runCatching { it.performClick() } }; ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle()
-        if (Cameras.chosen(ui.activity) == null) return; if (ui.onAllNodesWithText("New scan").fetchSemanticsNodes().isEmpty()) return; tap("New scan"); Thread.sleep(6000); shot("11-aim"); if (ui.onAllNodesWithText("Start scanning").fetchSemanticsNodes().isNotEmpty()) { ui.onNodeWithText("Start scanning").performClick(); Thread.sleep(9000); shot("12-scanning") }
-        val n = Store(ui.activity).list().firstOrNull()?.let { Store(ui.activity).photos(it.id).size } ?: 0; File(out, "camera.txt").appendText("\nphotos taken on emulator camera: $n\n"); assertTrue("no photo taken", n >= 1)
+        tap("Phone"); shot("20-phone"); note(Cameras.report(ctx).replace('\n', '|')); dev.pressBack(); Thread.sleep(800); if (Cameras.chosen(ctx) == null) return; tap("New scan"); Thread.sleep(6000); shot("21-aim"); tap("Start scanning"); Thread.sleep(9000); shot("22-scanning")
+        val n = Store(ctx).let { s -> s.photos(s.list().first().id).size }; note("photos on emulator camera: $n"); assertTrue("no photo taken", n >= 1)
     }
 }

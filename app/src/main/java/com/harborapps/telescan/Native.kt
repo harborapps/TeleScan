@@ -34,4 +34,17 @@ object Native {
     external fun locate(h: Long, photos: IntArray, uv: DoubleArray): DoubleArray?
     external fun caliper(h: Long, a: FloatArray, b: FloatArray, patch: Float): DoubleArray?
     external fun export(h: Long, path: String, fmt: String, scale: Float): Boolean
+
+    external fun partNew(h: Long, mm: Float, flatten: Boolean, maxTris: Int, maxErr: Float, rot: FloatArray, err: Array<String?>): Long
+    external fun partFree(p: Long)
+    /** triangles, min xyz, max xyz, volume mm3, open edges, flat sides, overhang mm2 */
+    external fun partInfo(p: Long): FloatArray
+    external fun partVertices(p: Long): ByteBuffer?
+    external fun partIndices(p: Long): ByteBuffer?
+    external fun partPick(p: Long, ox: Float, oy: Float, oz: Float, dx: Float, dy: Float, dz: Float): FloatArray?
+    external fun partWrite(p: Long, path: String, fmt: String, name: String): Boolean
+    external fun slice(p: Long, settings: DoubleArray, start: String, end: String): String?
+    /** layers, seconds, filament mm, grams */
+    external fun sliceSave(p: Long, path: String, name: String): DoubleArray?
+    external fun sliceLayer(p: Long, i: Int): FloatArray
 }

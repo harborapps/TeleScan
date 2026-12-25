@@ -1,7 +1,6 @@
 package com.harborapps.telescan
 
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +33,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.FileProvider
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -82,35 +80,42 @@ fun addReading(ctx: Context, store: Store, id: String, r: Reading, camDist: Doub
         Text("${percent(p)} done, ${s / 60}:${"%02d".format(s % 60)} so far", color = Pale, style = MaterialTheme.typography.bodyLarge); Text("Carries on if you leave the app. Plugging in the phone helps with bigger scans.", color = Pale, style = MaterialTheme.typography.bodyMedium); Quiet("Cancel", dark = true, onClick = cancel) } }
 
 @Composable private fun ColumnScope.Ready(id: String, meta: ScanMeta, store: Store, go: (Page) -> Unit, changed: () -> Unit) {
-    val ctx = LocalContext.current; val scope = rememberCoroutineScope(); val inch = remember { Settings(ctx).inches }; var model by remember { mutableStateOf<OpenModel?>(null) }; var bad by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { val h = withContext(Dispatchers.IO) { Native.open(store.model(id).path) }; if (h == 0L) bad = true else model = OpenModel(h) }; DisposableEffect(Unit) { onDispose { model?.close() } }
+    val ctx = LocalContext.current; val scope = rememberCoroutineScope(); val inch = remember { Settings(ctx).inches }; var model by remember { mutableStateOf<OpenModel?>(null) }; var bad by remember { mutableStateOf(false) }; val pr = remember { PrintState() }
+    LaunchedEffect(Unit) { val h = withContext(Dispatchers.IO) { Native.open(store.model(id).path) }; if (h == 0L) bad = true else model = OpenModel(h) }; DisposableEffect(Unit) { onDispose { model?.close(); pr.part?.close() } }
     if (bad) { Text("The saved model can't be read. Use Options, then Build again.", Modifier.padding(24.dp), color = Paper); return }
     val m = model ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Opening", color = Pale) }
-    var edits by remember { mutableStateOf(Edits()) }; var mesh by remember { mutableStateOf<MeshData?>(null) }; var empty by remember { mutableStateOf(false) }; var tab by remember { mutableIntStateOf(if (meta.calibration && meta.source < SizeSource.RULER) 1 else 0) }; var tool by remember { mutableIntStateOf(0) }; var colour by remember { mutableStateOf(true) }
+    var edits by remember { mutableStateOf(Edits()) }; var mesh by remember { mutableStateOf<MeshData?>(null) }; var empty by remember { mutableStateOf(false) }; var tab by remember { mutableIntStateOf(if (meta.calibration && meta.source < SizeSource.RULER) 1 else 0) }; var tool by remember { mutableIntStateOf(0) }; var look by remember { mutableIntStateOf(1) }
     var picks by remember { mutableStateOf<List<FloatArray>>(emptyList()) }; var moved by remember { mutableIntStateOf(0) }; var view by remember { mutableStateOf<ModelView?>(null) }; var caliper by remember { mutableStateOf<DoubleArray?>(null) }
-    LaunchedEffect(edits) { delay(120); val e = edits; val r = m.use { h -> Native.edit(h, e.table, e.biggest, e.close, e.smooth, (e.lift * m.roi).toFloat(), if (e.radius >= .999f) 0f else (e.radius * m.roi).toFloat())?.let { q -> MeshData.from(h, q) } }; empty = r == null; if (r != null) { mesh = r; view?.setMesh(r) }; picks = emptyList(); caliper = null }
+    LaunchedEffect(edits) { delay(120); val e = edits; val r = m.use { h -> Native.edit(h, e.table, e.biggest, e.close, e.smooth, (e.lift * m.roi).toFloat(), if (e.radius >= .999f) 0f else (e.radius * m.roi).toFloat())?.let { q -> MeshData.from(h, q) } }; empty = r == null; if (r != null) { mesh = r; if (tab != 4) view?.setMesh(r) }; picks = emptyList(); caliper = null }
     LaunchedEffect(picks) { caliper = if (picks.size == 2) m.use { Native.caliper(it, picks[0], picks[1], (8 * m.voxel).toFloat()) } else null }
     val mm = meta.mmPerUnit; val sized = meta.source != SizeSource.NONE; val exact = meta.source >= SizeSource.RULER
-    LaunchedEffect(mm, view) { view?.let { it.gridStep = if (sized) (10 / mm).toFloat() else 0f; it.requestRender() } }
+    // The Print tab works on its own copy in real millimetres, turned the way it will sit on the bed.
+    val scale = if (sized) mm else 300 / m.camDist; val printing = tab == 4
+    LaunchedEffect(printing, mesh, scale, pr.rot, pr.flatten) { if (!printing || mesh == null) return@LaunchedEffect; val old = pr.part; pr.part = null; pr.drop(); pr.error = null; pr.laying = false; view?.showFresh(null); old?.close(); val r = OpenPart.make(m, scale, pr.flatten, 400_000, .02f, pr.rot); r.fold({ pr.part = it; view?.showFresh(it.mesh) }, { pr.error = it.message }) }
+    LaunchedEffect(printing, mm, view) { view?.let { it.gridStep = if (printing) 10f else if (sized) (10 / mm).toFloat() else 0f; if (!printing) it.showFresh(mesh); it.requestRender() } }
+    LaunchedEffect(pr.layer, pr.stats) { if (pr.stats != null) pr.path = pr.part?.use { Native.sliceLayer(it, pr.layer) } ?: FloatArray(0) }
     fun len(units: Double) = if (sized) (if (exact) "" else "about ") + length(units * mm, inch) else "size not set"
     Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
-        AndroidView({ c -> ModelView(c).also { v -> view = v; v.onMoved = { moved++ }; mesh?.let(v::setMesh) } }, Modifier.fillMaxSize(), onRelease = { it.onPause() }) { v -> v.showColour = colour; v.requestRender()
-            v.onTap = { o, d -> if (tab == 1) scope.launch { m.use { Native.pick(it, o[0], o[1], o[2], d[0], d[1], d[2]) }?.let { p -> picks = if (picks.size >= 2) listOf(p) else picks + listOf(p) } } } }
+        AndroidView({ c -> ModelView(c).also { v -> view = v; v.onMoved = { moved++ }; mesh?.let(v::setMesh) } }, Modifier.fillMaxSize(), onRelease = { it.onPause() }) { v -> v.look = if (tab == 4) 0 else look; v.requestRender()
+            v.onTap = { o, d -> if (tab == 4 && pr.laying) scope.launch { pr.part?.use { Native.partPick(it, o[0], o[1], o[2], d[0], d[1], d[2]) }?.let { q -> pr.rot = layOn(pr.rot, floatArrayOf(q[3], q[4], q[5])) } } else if (tab == 1) scope.launch { m.use { Native.pick(it, o[0], o[1], o[2], d[0], d[1], d[2]) }?.let { p -> picks = if (picks.size >= 2) listOf(p) else picks + listOf(p) } } } }
         if (tab == 1) Canvas(Modifier.fillMaxSize()) { moved.let { }; val s = picks.mapNotNull { view?.project(it)?.let { q -> Offset(q.first, q.second) } }; if (s.size == 2) drawLine(Tape, s[0], s[1], 3.dp.toPx()); s.forEach { drawCircle(Ink, 8.dp.toPx(), it); drawCircle(Tape, 6.dp.toPx(), it) } }
+        if (tab == 4 && pr.stats != null) LayerView(pr, Printer.chosen(ctx) ?: Printer.presets[2], Modifier.fillMaxSize())
         if (mesh == null || empty) Text(if (empty) "Nothing left. Ease off the crop." else "Preparing the model", Modifier.align(Alignment.Center), color = Paper)
     }
     Column(Modifier.fillMaxWidth().background(InkSoft).padding(12.dp)) {
-        Choice(listOf("View", "Size", "Clean up", "Export"), tab, Modifier.fillMaxWidth(), dark = true) { tab = it }
+        Choice(listOf("View", "Size", "Clean up", "Export", "Print"), tab, Modifier.fillMaxWidth(), dark = true) { tab = it }
         Column(Modifier.fillMaxWidth().heightIn(max = 290.dp).verticalScroll(rememberScrollState()).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { when (tab) {
             0 -> { mesh?.let { q -> Text("${len((q.hi[0] - q.lo[0]).toDouble())} × ${len((q.hi[1] - q.lo[1]).toDouble())} × ${len((q.hi[2] - q.lo[2]).toDouble())}".let { t -> if (sized) t else "Size not set. Open the Size tab to set it." }, color = Paper, style = MaterialTheme.typography.titleMedium) }
                 Text("${m.info[13].toInt()} of ${m.info[14].toInt()} photos used, ${"%,d".format(mesh?.triangles ?: 0)} triangles" + (if (sized) ". Photos agree with each other to ${length(m.info[6] * mm, inch)} on average." else "."), color = Pale, style = MaterialTheme.typography.bodyMedium)
-                Row { Quiet(if (colour) "Show plain surface" else "Show colour", dark = true) { colour = !colour }; Quiet("Reset view", dark = true) { view?.reframe() } } }
+                Choice(listOf("Plain", "Colour", "Weak spots"), look, Modifier.fillMaxWidth(), dark = true) { look = it }; if (look == 2) Text("Yellow areas were seen by few photos. Red was filled in, not measured. To fix them: Options, Add photos, then take slow close shots of those places.", color = Pale, style = MaterialTheme.typography.bodyMedium)
+                Row { Quiet("Reset view", dark = true) { view?.reframe() } } }
             1 -> SizeTab(meta, picks.size, picks.takeIf { it.size == 2 }?.let { (a, b) -> sqrt((0..2).sumOf { i -> ((a[i] - b[i]) * (a[i] - b[i])).toDouble() }) }, caliper, tool, { tool = it; picks = emptyList() }, { len(it) }, inch, { go(Page.Ruler(id)) }, { r -> addReading(ctx, store, id, r, m.camDist); picks = emptyList(); changed() }) { store.save(meta.copy(readings = emptyList())); ScanService.changed.value++; changed() }
-            2 -> { @Composable fun sw(t: String, v: Boolean, on: Boolean = true, f: (Boolean) -> Unit) = Row(Modifier.fillMaxWidth().clickable(enabled = on) { f(!v) }, verticalAlignment = Alignment.CenterVertically) { Text(t, Modifier.weight(1f), color = if (on) Paper else Mid); Switch(v && on, { f(it) }, enabled = on, colors = SwitchDefaults.colors(checkedTrackColor = Tape, checkedThumbColor = Ink)) }
+            2 -> {
                 @Composable fun sl(t: String, v: Float, r: ClosedFloatingPointRange<Float>, f: (Float) -> Unit) { var x by remember(v) { mutableFloatStateOf(v) }; Text(t, color = Paper); Slider(x, { x = it }, valueRange = r, onValueChangeFinished = { f(x) }, colors = SliderDefaults.colors(thumbColor = Tape, activeTrackColor = Tape, inactiveTrackColor = Mid)) }
-                sw(if (m.hasTable) "Remove the table" else "No table found", edits.table, m.hasTable) { edits = edits.copy(table = it) }; sw("Keep only the biggest piece", edits.biggest) { edits = edits.copy(biggest = it) }; sw("Close holes (for 3D printing)", edits.close) { edits = edits.copy(close = it) }
+                Check(if (m.hasTable) "Remove the table" else "No table found", edits.table, m.hasTable) { edits = edits.copy(table = it) }; Check("Keep only the biggest piece", edits.biggest) { edits = edits.copy(biggest = it) }; Check("Close holes (for 3D printing)", edits.close) { edits = edits.copy(close = it) }
                 sl("Cut from the bottom", edits.lift, 0f..0.6f) { edits = edits.copy(lift = it) }; sl("Crop around the middle", edits.radius, .1f..1f) { edits = edits.copy(radius = it) }; sl("Smoothing", edits.smooth.toFloat(), 0f..5f) { edits = edits.copy(smooth = it.roundToInt()) } }
-            else -> ExportTab(meta, m, mm, store) } }
+            3 -> ExportTab(meta, m, mm, pr)
+            else -> PrintTab(meta, pr) } }
     }
 }
 
@@ -127,13 +132,19 @@ fun addReading(ctx: Context, store: Store, id: String, r: Reading, camDist: Doub
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { OutlinedTextField(t, { t = it.take(12) }, Modifier.weight(1f), label = { Text(label) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = if (u == 1) KeyboardType.Text else KeyboardType.Decimal), colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Paper, unfocusedTextColor = Paper, focusedBorderColor = Tape, unfocusedBorderColor = Pale, focusedLabelColor = Tape, unfocusedLabelColor = Pale, cursorColor = Tape)); Choice(listOf("mm", "in"), u, Modifier.width(96.dp), dark = true) { u = it } }
     Primary("Set size", Modifier.fillMaxWidth(), enabled = v != null) { v?.let(save) } }
 
-@Composable private fun ExportTab(meta: ScanMeta, m: OpenModel, mm: Double, store: Store) { val ctx = LocalContext.current; val scope = rememberCoroutineScope(); var f by remember { mutableIntStateOf(0) }; var msg by remember { mutableStateOf<String?>(null) }; var busy by remember { mutableStateOf(false) }; val ext = listOf("stl", "obj", "ply", "glb")
+private class Format(val label: String, val ext: String, val about: String, val part: Boolean, val tris: Int = 400_000, val err: Float = .02f)
+private val formats = listOf(Format("3MF", "3mf", "Ready to print. Opens in Orca, Cura, PrusaSlicer and Bambu Studio at the right size, sitting flat on the bed.", true), Format("STL", "stl", "For any slicer. Shape only.", true), Format("STEP", "step", "A solid for CAD, such as FreeCAD or Fusion. Flat sides become real faces. Curves are many small facets.", true, 0, .1f), Format("Light OBJ", "obj", "Fewer triangles, so it's easy to edit in Blender or Tinkercad. Includes colour in Blender.", true, 20_000, .1f), Format("GLB", "glb", "For viewing and sharing. Full colour.", false), Format("PLY", "ply", "For measuring in CloudCompare. Every point, untouched.", false))
+
+@Composable private fun ExportTab(meta: ScanMeta, m: OpenModel, mm: Double, pr: PrintState) { val ctx = LocalContext.current; val scope = rememberCoroutineScope(); var f by remember { mutableIntStateOf(0) }; var msg by remember { mutableStateOf<String?>(null) }; var busy by remember { mutableStateOf(false) }; val q = formats[f]
     val base = meta.name.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().ifEmpty { "scan" }; val scale = if (mm > 0) mm else 300 / m.camDist
-    suspend fun make(): File? { val d = File(ctx.cacheDir, "exports").apply { deleteRecursively(); mkdirs() }; val o = File(d, "$base.${ext[f]}"); return if (m.use { Native.export(it, o.path, ext[f], scale.toFloat()) } == true) o else null }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { u -> if (u != null) scope.launch { busy = true; val o = make(); msg = if (o != null && withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(u)!!.use { s -> o.inputStream().use { it.copyTo(s) } } }.isSuccess }) "Saved" else "Couldn't save the file. Check free storage."; busy = false } }
-    Choice(listOf("STL", "OBJ", "PLY", "GLB"), f, Modifier.fillMaxWidth(), dark = true) { f = it; msg = null }; Text(listOf("For 3D printing. Shape only.", "For most 3D and CAD programs. Includes colour.", "For measuring and comparing, such as in CloudCompare. Includes colour.", "For viewing and sharing. Includes colour.")[f], color = Pale, style = MaterialTheme.typography.bodyMedium)
+    suspend fun make(): Result<File> { val d = File(ctx.cacheDir, "exports").apply { mkdirs(); listFiles()?.forEach { if (it.name != "print.gcode") it.delete() } }; val o = File(d, "$base.${q.ext}"); val full = Result.failure<File>(Exception("Couldn't write the file. Check free storage."))
+        if (!q.part) return if (m.use { Native.export(it, o.path, q.ext, scale.toFloat()) } == true) Result.success(o) else full
+        val p = OpenPart.make(m, scale, pr.flatten || q.ext == "step", q.tris, q.err, pr.rot).getOrElse { return Result.failure(it) }; try { val raw = if (q.ext == "3mf") File(d, "3dmodel.model") else o; if (p.use { Native.partWrite(it, raw.path, q.ext, base) } != true) return full; if (q.ext == "3mf") { if (withContext(Dispatchers.IO) { runCatching { zip3mf(raw, o) }.isFailure }) return full; raw.delete() }; return Result.success(o) } finally { p.close() } }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { u -> if (u != null) scope.launch { busy = true; val o = make(); msg = o.fold({ x -> if (withContext(Dispatchers.IO) { runCatching { ctx.contentResolver.openOutputStream(u)!!.use { s -> x.inputStream().use { it.copyTo(s) } } }.isSuccess }) "Saved" else "Couldn't save the file. Check free storage." }, { it.message }); busy = false } }
+    Choice(formats.take(3).map { it.label }, f, Modifier.fillMaxWidth(), dark = true) { f = it; msg = null }; Choice(formats.drop(3).map { it.label }, f - 3, Modifier.fillMaxWidth(), dark = true) { f = it + 3; msg = null }; Text(q.about, color = Pale, style = MaterialTheme.typography.bodyMedium)
+    if (q.part && q.ext != "step") Check("Make flat sides truly flat", pr.flatten) { pr.flatten = it }
     if (meta.source == SizeSource.NONE) Text("Size isn't set, so the file's dimensions are only a guess.", color = Tape) else if (meta.source == SizeSource.ESTIMATE) Text("This scan only has a rough size.", color = Tape)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Primary("Share", Modifier.weight(1f), enabled = !busy) { scope.launch { busy = true; val o = make(); busy = false; if (o == null) msg = "Couldn't write the file. Check free storage." else { val u = FileProvider.getUriForFile(ctx, "com.harborapps.telescan.files", o); ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Share ${o.name}")) } } }; Primary("Save to phone", Modifier.weight(1f), enabled = !busy) { save.launch("$base.${ext[f]}") } }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Primary("Share", Modifier.weight(1f), enabled = !busy) { scope.launch { busy = true; msg = null; val o = make(); busy = false; o.fold({ share(ctx, it) }, { msg = it.message }) } }; Primary("Save to phone", Modifier.weight(1f), enabled = !busy) { save.launch("$base.${q.ext}") } }
     msg?.let { Text(it, color = Paper) } }
 
 /** Tap the same two ruler marks in two or more photos. The engine works out where they are in 3D, which gives the size. */
