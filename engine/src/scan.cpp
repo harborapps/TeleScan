@@ -23,7 +23,7 @@ Mesh Scan::edit(const EditOptions& e) const {
   Mesh m = raw; bool cut = e.removeTable && hasTable; float off = cut ? (float)(3.5 * voxel) : 0;
   if (e.radius > 0) clipSphere(m, Vector3f(0, 0, 0), e.radius); if (cut || e.lift > 0) clipPlane(m, Vector3f(0, 0, 1), e.lift + off);
   if (m.f.empty()) return m; if (e.biggest) keepPieces(m, true); else keepPieces(m, false); if (e.smoothing > 0) smooth(m, e.smoothing * 2);
-  if (e.close) { Plane b; b.n = Vector3f(0, 0, 1); b.d = e.lift; b.ok = cut || e.lift > 0; closeHoles(m, &b, off + (float)(1.5 * voxel)); } return m;
+  if (e.close) { Plane b; b.n = Vector3f(0, 0, 1); b.d = e.lift; b.ok = cut || e.lift > 0; closeHoles(m, &b, off + (float)(1.5 * voxel)); if (e.biggest) keepPieces(m, true); } return m;
 }
 
 bool Scan::locate(const std::vector<Tap>& t, Vector3d& X, double& e) const {
@@ -31,17 +31,17 @@ bool Scan::locate(const std::vector<Tap>& t, Vector3d& X, double& e) const {
   if (P.size() < 2 || !triangulate(P, x, X)) return false; double s = 0; for (size_t i = 0; i < P.size(); i++) s += ((P[i]->R * X + P[i]->t).hnormalized() - x[i]).squaredNorm() * K.f * K.f; e = std::sqrt(s / P.size()); double a = std::acos(std::clamp((X - P[0]->center()).normalized().dot((X - P[1]->center()).normalized()), -1., 1.)) * 57.3; return a > 3;
 }
 
-static const uint32_t MAGIC = 0x314E5354;  // "TSN1"
+static const uint32_t MAGIC1 = 0x314E5354, MAGIC = 0x324E5354;  // "TSN1" (no quality data), "TSN2"
 bool Scan::save(const std::string& path) const {
   std::string tmp = path + ".tmp"; FILE* f = fopen(tmp.c_str(), "wb"); if (!f) return false; auto W = [&](const auto& v) { fwrite(&v, sizeof v, 1, f); }; W(MAGIC); W(w); W(h); W(total); W(K); W(rms); W(noise); W(voxel); W(camDist); W(roiR); W(points); W((int)hasTable); W((int)lensRefined); W((int)poses.size());
   for (auto& P : poses) { double b[13]; for (int i = 0; i < 9; i++) b[i] = P.R(i / 3, i % 3); for (int i = 0; i < 3; i++) b[9 + i] = P.t[i]; b[12] = P.ok; fwrite(b, 8, 13, f); }
-  int nv = (int)raw.v.size(), nf = (int)raw.f.size(); W(nv); W(nf); for (int i = 0; i < nv; i++) { fwrite(raw.v[i].data(), 4, 3, f); fwrite(raw.n[i].data(), 4, 3, f); fwrite(raw.c[i].data(), 1, 3, f); } fwrite(raw.f.data(), 12, nf, f); bool ok = !ferror(f); ok = fclose(f) == 0 && ok; return ok && rename(tmp.c_str(), path.c_str()) == 0;
+  int nv = (int)raw.v.size(), nf = (int)raw.f.size(); W(nv); W(nf); for (int i = 0; i < nv; i++) { fwrite(raw.v[i].data(), 4, 3, f); fwrite(raw.n[i].data(), 4, 3, f); fwrite(raw.c[i].data(), 1, 3, f); } fwrite(raw.f.data(), 12, nf, f); fwrite(raw.q.data(), 1, nv, f); bool ok = !ferror(f); ok = fclose(f) == 0 && ok; return ok && rename(tmp.c_str(), path.c_str()) == 0;
 }
 bool Scan::load(const std::string& path) {
-  FILE* f = fopen(path.c_str(), "rb"); if (!f) return false; bool ok = true; auto Rd = [&](auto& v) { ok = ok && fread(&v, sizeof v, 1, f) == 1; }; uint32_t m = 0; int a = 0, b = 0, np = 0, nv = 0, nf = 0; Rd(m); if (m != MAGIC) { fclose(f); return false; }
+  FILE* f = fopen(path.c_str(), "rb"); if (!f) return false; bool ok = true; auto Rd = [&](auto& v) { ok = ok && fread(&v, sizeof v, 1, f) == 1; }; uint32_t m = 0; int a = 0, b = 0, np = 0, nv = 0, nf = 0; Rd(m); if (m != MAGIC && m != MAGIC1) { fclose(f); return false; }
   Rd(w); Rd(h); Rd(total); Rd(K); Rd(rms); Rd(noise); Rd(voxel); Rd(camDist); Rd(roiR); Rd(points); Rd(a); Rd(b); Rd(np); hasTable = a; lensRefined = b; if (!ok || np < 0 || np > 5000) { fclose(f); return false; } poses.resize(np);
   for (auto& P : poses) { double q[13] = {0}; ok = ok && fread(q, 8, 13, f) == 13; for (int i = 0; i < 9; i++) P.R(i / 3, i % 3) = q[i]; for (int i = 0; i < 3; i++) P.t[i] = q[9 + i]; P.ok = q[12] != 0; }
-  Rd(nv); Rd(nf); if (!ok || nv < 0 || nf < 0 || nv > 40000000 || nf > 80000000) { fclose(f); return false; } raw.v.resize(nv); raw.n.resize(nv); raw.c.resize(nv); raw.f.resize(nf); for (int i = 0; i < nv && ok; i++) ok = fread(raw.v[i].data(), 4, 3, f) == 3 && fread(raw.n[i].data(), 4, 3, f) == 3 && fread(raw.c[i].data(), 1, 3, f) == 3; ok = ok && fread(raw.f.data(), 12, nf, f) == (size_t)nf; fclose(f);
+  Rd(nv); Rd(nf); if (!ok || nv < 0 || nf < 0 || nv > 40000000 || nf > 80000000) { fclose(f); return false; } raw.v.resize(nv); raw.n.resize(nv); raw.c.resize(nv); raw.f.resize(nf); for (int i = 0; i < nv && ok; i++) ok = fread(raw.v[i].data(), 4, 3, f) == 3 && fread(raw.n[i].data(), 4, 3, f) == 3 && fread(raw.c[i].data(), 1, 3, f) == 3; ok = ok && fread(raw.f.data(), 12, nf, f) == (size_t)nf; raw.q.assign(nv, 255); if (m == MAGIC) ok = ok && fread(raw.q.data(), 1, nv, f) == (size_t)nv; fclose(f);
   for (auto& t : raw.f) for (int k : t) ok = ok && k >= 0 && k < nv; return ok;
 }
 }  // namespace ts
