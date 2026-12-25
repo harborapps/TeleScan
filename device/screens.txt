@@ -6,3 +6,39 @@ INSTRUMENTATION_STATUS: stream=
 com.harborapps.telescan.WalkthroughTest:
 INSTRUMENTATION_STATUS: test=screens
 INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.harborapps.telescan.WalkthroughTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: not on screen: Slice
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.find$default(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.tap(WalkthroughTest.kt:23)
+	at com.harborapps.telescan.WalkthroughTest.screens(WalkthroughTest.kt:34)
+
+INSTRUMENTATION_STATUS: stream=
+Error in screens(com.harborapps.telescan.WalkthroughTest):
+java.lang.AssertionError: not on screen: Slice
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.find$default(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.tap(WalkthroughTest.kt:23)
+	at com.harborapps.telescan.WalkthroughTest.screens(WalkthroughTest.kt:34)
+
+INSTRUMENTATION_STATUS: test=screens
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 79.733
+There was 1 failure:
+1) screens(com.harborapps.telescan.WalkthroughTest)
+java.lang.AssertionError: not on screen: Slice
+	at com.harborapps.telescan.WalkthroughTest.find(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.find$default(WalkthroughTest.kt:22)
+	at com.harborapps.telescan.WalkthroughTest.tap(WalkthroughTest.kt:23)
+	at com.harborapps.telescan.WalkthroughTest.screens(WalkthroughTest.kt:34)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
