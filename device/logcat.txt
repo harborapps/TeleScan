@@ -1,0 +1,9 @@
+--------- beginning of main
+12-25 07:59:59.002  3839  3839 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 07:59:59.009  3839  3839 I AndroidRuntime: Using default boot image
+12-25 07:59:59.009  3839  3839 I AndroidRuntime: Leaving lock profiling enabled
+12-25 07:59:59.328  3839  3839 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 08:00:08.226  3909  4345 I TeleScan: TEST shot 01-home
+12-25 08:00:08.588  3909  4345 I TeleScan: TEST tapped Try the sample
+12-25 08:00:10.735  3909  4345 I TeleScan: TEST shot 02-ready
+12-25 08:00:15.459  3909  4345 I TeleScan: TEST tapped Sample block

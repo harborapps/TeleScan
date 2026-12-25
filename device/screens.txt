@@ -1,0 +1,8 @@
+INSTRUMENTATION_STATUS: class=com.harborapps.telescan.WalkthroughTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.harborapps.telescan.WalkthroughTest:
+INSTRUMENTATION_STATUS: test=screens
+INSTRUMENTATION_STATUS_CODE: 1
