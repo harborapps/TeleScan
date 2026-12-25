@@ -1,56 +1,56 @@
-build success c3b169c5deccecab664c307dd9ecfb14ee34e916
--rw-r--r-- 1 runner runner 11361117 Dec 25 07:46 TeleScan.apk
+build success 374865de9350ca7bfdff487a75a83a9a3dcca5b4
+-rw-r--r-- 1 runner runner 11361117 Dec 25 07:56 TeleScan.apk
 > Task :app:generateReleaseResValues
 > Task :app:checkReleaseAarMetadata
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
 > Task :app:packageReleaseResources
+> Task :app:mergeReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
 > Task :app:parseReleaseLocalResources
-> Task :app:mergeReleaseResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
-> Task :app:processReleaseManifestForPackage
 > Task :app:javaPreCompileRelease
 > Task :app:extractProguardFiles
-> Task :app:processReleaseResources
 > Task :app:configureCMakeRelease[arm64-v8a]
-> Task :app:compileReleaseKotlin
 > Task :app:buildCMakeRelease[arm64-v8a]
-> Task :app:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:generateReleaseLintVitalReportModel
 > Task :app:configureCMakeRelease[armeabi-v7a]
-> Task :app:lintVitalAnalyzeRelease
+> Task :app:processReleaseManifestForPackage
 > Task :app:buildCMakeRelease[armeabi-v7a]
-> Task :app:lintVitalReportRelease
 > Task :app:configureCMakeRelease[x86_64]
-> Task :app:lintVitalRelease
 > Task :app:buildCMakeRelease[x86_64]
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:checkReleaseDuplicateClasses
-> Task :app:mergeReleaseArtProfile
-> Task :app:mergeReleaseGeneratedProguardFiles
-> Task :app:processReleaseJavaRes
 > Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeLibs
-> Task :app:mergeReleaseJavaResource
-> Task :app:expandReleaseArtProfileWildcards
 > Task :app:mergeReleaseAssets
 > Task :app:stripReleaseDebugSymbols
-> Task :app:extractReleaseNativeSymbolTables
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:collectReleaseDependencies
 > Task :app:convertLinkedResourcesToProtoRelease
-> Task :app:mergeReleaseNativeDebugMetadata
 > Task :app:sdkReleaseDependencyData
+> Task :app:mergeReleaseNativeDebugMetadata
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
 > Task :app:minifyReleaseWithR8
 > Task :app:compileReleaseArtProfile
 > Task :app:shrinkReleaseRes
@@ -59,4 +59,4 @@ build success c3b169c5deccecab664c307dd9ecfb14ee34e916
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-BUILD SUCCESSFUL in 3m 40s
+BUILD SUCCESSFUL in 2m 55s
