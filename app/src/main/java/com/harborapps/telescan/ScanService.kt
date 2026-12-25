@@ -54,7 +54,7 @@ class ScanService : Service() {
         val current = MutableStateFlow<JobState?>(null); val changed = MutableStateFlow(0); val lastMs = MutableStateFlow(0L)
 
         fun start(ctx: Context, id: String) { val s = Store(ctx); s.load(id)?.let { s.save(it.copy(status = ScanMeta.WORKING, error = "")) }; synchronized(queue) { if (id !in queue && current.value?.id != id) queue.addLast(id) }; changed.update { it + 1 }; ContextCompat.startForegroundService(ctx, Intent(ctx, ScanService::class.java)) }
-        fun cancel(ctx: Context, id: String) { synchronized(queue) { if (queue.remove(id)) { val s = Store(ctx); s.load(id)?.let { s.save(it.copy(status = ScanMeta.NEW)) }; changed.update { it + 1 }; return }; if (current.value?.id == id) { cancelled = id; if (handle != 0L) Native.jobCancel(handle) } } } }
+        fun cancel(ctx: Context, id: String) { synchronized(queue) { if (queue.remove(id)) { val s = Store(ctx); s.load(id)?.let { s.save(it.copy(status = ScanMeta.NEW)) }; changed.update { it + 1 }; return }; if (current.value?.id == id) { cancelled = id; if (handle != 0L) Native.jobCancel(handle) } } }
         /** Scans left half built when the app was killed can be built again. */
         fun recover(ctx: Context) { val s = Store(ctx); s.list().filter { it.status == ScanMeta.WORKING && current.value?.id != it.id && synchronized(queue) { it.id !in queue } }.forEach { s.save(it.copy(status = ScanMeta.FAILED, error = "Building was interrupted. Build it again.")) } }
 
